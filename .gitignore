@@ -14,6 +14,9 @@ __pycache__/
 learning-plan.md
 day_*/
 
+# Скриншоты и материалы для постов
+scrins/
+
 # Локальные настройки Claude Code
 .claude/settings.local.json
 
