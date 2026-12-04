@@ -1,0 +1,24 @@
+# Книги и всё, что из них построено, у каждого свои
+knowledge-base/books/*
+!knowledge-base/books/.gitkeep
+knowledge-base/converted/
+knowledge-base/index/
+knowledge-base/catalog.json
+
+# Окружение Python
+.venv/
+__pycache__/
+*.pyc
+
+# Личный прогресс обучения
+learning-plan.md
+day_*/
+
+# Локальные настройки Claude Code
+.claude/settings.local.json
+
+# Системное
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

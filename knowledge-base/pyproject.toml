@@ -1,0 +1,25 @@
+[project]
+name = "knowledge-base"
+version = "0.1.0"
+description = "Локальная база знаний по книгам: каталог, векторный индекс, поиск"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pymupdf",
+    "chromadb",
+    "sentence-transformers",
+    "torch",
+]
+
+# Это не устанавливаемый пакет, а набор скриптов со своим окружением.
+[tool.uv]
+package = false
+
+# torch с CUDA для Windows и Linux: колёса с PyPI под Windows только CPU.
+# На macOS torch ставится с PyPI и работает на CPU или Apple GPU (mps).
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]

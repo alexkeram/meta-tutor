@@ -1,0 +1,5 @@
+[
+  {"id": "prostoy-python", "match": "простой_python", "title": "Простой Python. Современный стиль программирования", "lang": "ru", "level": 1, "code": "python", "topics": "основы Python: циклы, списки, словари, функции, строки, f-строки, zip"},
+  {"id": "vanderplas", "match": "python.data.science.handbook", "title": "VanderPlas. Python Data Science Handbook", "lang": "en", "level": 1, "code": "numpy, pandas, matplotlib, scikit-learn", "topics": "numpy подробно (часть II): индексация, маски, broadcasting, агрегаты по осям; matplotlib"},
+  {"id": "pointer-pytorch", "match": "программируем_с_pytorch", "title": "Пойнтер. Программируем с PyTorch", "lang": "ru", "level": 1, "code": "pytorch", "topics": "тензоры, Dataset и DataLoader, цикл обучения, свёрточные сети, перенос обучения, отладка, PyTorch в рабочей среде (Docker)"}
+]
