@@ -87,6 +87,7 @@ def split_page(text):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     pymupdf.TOOLS.mupdf_display_errors(False)
     rebuild = set(sys.argv[2:]) if len(sys.argv) > 2 and sys.argv[1] == "--rebuild" else set()
 

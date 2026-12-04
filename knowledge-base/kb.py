@@ -21,12 +21,18 @@ scan   — книги из books/, которых нет в catalog.json; с --a
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
 import unicodedata
 import webbrowser
 from pathlib import Path
+
+# У bge-m3 веса только в формате .bin. Без этой настройки transformers после загрузки
+# в фоне качает их копию в safetensors, и процесс не завершается, пока не докачает.
+os.environ.setdefault("DISABLE_SAFETENSORS_CONVERSION", "1")
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 KB = Path(__file__).resolve().parent
 BOOKS = KB / "books"
@@ -163,6 +169,8 @@ def command_pages(args):
     first, _, last = args.range.partition("-")
     first, last = int(first), int(last or first)
     doc = pymupdf.open(pdf_path(find_entry(args.book)))
+    if first < 1 or first > doc.page_count:
+        sys.exit(f"в книге {doc.page_count} страниц PDF, страницы {first} нет")
     for number in range(first, min(last, doc.page_count) + 1):
         print(f"--- PDF с. {number} ---")
         print(doc[number - 1].get_text().strip())
@@ -186,10 +194,21 @@ TRANSLIT = dict(zip(
 ))
 
 
+def clean_title(name):
+    """Название из имени файла: без расширения, подчёркиваний и ведущих значков."""
+    title = " ".join(Path(name).stem.replace("_", " ").split())
+    return title.lstrip("+-–—#*· ").strip() or Path(name).stem
+
+
 def make_id(name, taken):
     """Короткий идентификатор из имени файла: латиница, цифры и дефисы."""
     stem = "".join(TRANSLIT.get(char, char) for char in normalize(Path(name).stem))
-    base = re.sub(r"[^a-z0-9]+", "-", stem).strip("-")[:40].strip("-")
+    words = re.sub(r"[^a-z0-9]+", " ", stem).split()
+    base = ""
+    for word in words:  # не длиннее 40 символов и не обрывая слово
+        if base and len(base) + 1 + len(word) > 40:
+            break
+        base = f"{base}-{word}" if base else word[:40]
     base = base or "book"
     book_id, number = base, 2
     while book_id in taken:
@@ -217,7 +236,7 @@ def command_scan(args):
         catalog.append({
             "id": book_id,
             "match": normalize(path.name),
-            "title": Path(path.name).stem,
+            "title": clean_title(path.name),
             "lang": "ru" if cyrillic else "en",
             "level": 2,
             "code": "",
@@ -230,6 +249,7 @@ def command_scan(args):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="База знаний по книгам")
     commands = parser.add_subparsers(dest="command", required=True)
 
