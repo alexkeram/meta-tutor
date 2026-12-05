@@ -11,7 +11,7 @@ MetaTutor is a public template. A user drops their own books into `knowledge-bas
 
 The skill text and `knowledge-base/README.md` are in Russian. Code comments and docstrings are in English only; messages the code prints for the user stay in Russian. Answer the user in the language they write in.
 
-Books, `catalog.json`, `converted/`, `index/`, `learning-plan.md` and `day_*/` are user-specific and are gitignored. Never commit them.
+Books, `catalog.json`, `converted/`, `index/`, `learning-plan.md` (and its `.bak`) and `day_*/` are user-specific and are gitignored. Never commit them.
 
 `README.md` (English) and `README.ru.md` (Russian) are the same document in two languages: when you change one, update the other. `TECH_DEBT.md` lists deferred work in the recommended order; read it before changing the architecture.
 
@@ -49,8 +49,8 @@ Remove entries the user does not need right now, then run `build_index.py`. `cat
 ## Knowledge-base architecture
 
 - `kb.py` holds the shared helpers (`load_catalog`, `save_catalog`, `resolve`, `pdf_path`, `load_model`) and the data functions `search`, `toc`, `pages`, `open_page`. They return data and raise `KBError`; the `command_*` functions only print. `build_index.py` and `server.py` import from `kb.py`.
-- `server.py` is the MCP server (stdio, `mcp` 2.x `MCPServer`; `FastMCP` no longer exists there). Tools: `list_books`, `search`, `toc`, `pages` (at most 8 pages per call), `open_page`. Nothing may print to stdout. Sync tools run in worker threads, so the model load is behind a lock; the model is cached by `load_model` and stays loaded for the session. A `KBError` must be re-raised as `ToolError`, otherwise the server hides its text from the agent. Indexing and `scan` are deliberately not tools.
-- `METATUTOR_DATA` moves `books/`, `catalog.json`, `converted/` and `index/` to another folder; by default they live in `knowledge-base/`.
+- `server.py` is the MCP server (stdio, `mcp` 2.x `MCPServer`; `FastMCP` no longer exists there). Tools: `list_books`, `search`, `toc`, `pages` (at most 8 pages per call), `open_page`, and for the shared learning plan `get_plan`, `update_plan` (exact-once old→new edits, all or nothing) and `write_plan` (whole file, previous version kept as `learning-plan.md.bak`). Nothing may print to stdout. Sync tools run in worker threads, so the model load is behind a lock; the model is cached by `load_model` and stays loaded for the session. A `KBError` must be re-raised as `ToolError`, otherwise the server hides its text from the agent. Indexing and `scan` are deliberately not tools.
+- `METATUTOR_DATA` moves `books/`, `catalog.json`, `converted/`, `index/` and `learning-plan.md` to another folder; by default the first four live in `knowledge-base/` and the plan at the repo root. `kb.PLAN` is resolved from the location of `kb.py`, not the working directory, so a server started by Claude Desktop finds the same plan. Plan writes keep the file's line ends (CRLF or LF), since the IDE may edit the same file.
 - `kb.py` sets `DISABLE_SAFETENSORS_CONVERSION=1` before importing transformers. Do not remove it: bge-m3 ships only `.bin` weights, and without this setting transformers downloads a safetensors copy in the background, so the process does not exit until that download finishes.
 - `match` is a lowercase substring of the filename. Filenames are NFC-normalized because files copied from a Mac store й/ё in decomposed form.
 - A PDF book is used as is. An EPUB is converted once to `converted/<id>.pdf` so page numbers stay fixed, which means they won't match the user's e-reader.

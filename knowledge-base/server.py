@@ -1,4 +1,5 @@
-"""MCP server over the knowledge base: search, table of contents, page text, opening a book.
+"""MCP server over the knowledge base: search, table of contents, page text, opening a book,
+and the shared learning plan (learning-plan.md), so the IDE and the chat see the same progress.
 
 Claude Code starts it from .mcp.json at the repo root. Manual start from the repo root:
 
@@ -11,6 +12,7 @@ it takes too long for a tool call.
 
 import threading
 from contextlib import contextmanager
+from typing import TypedDict
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
@@ -24,10 +26,13 @@ server = MCPServer(
     log_level="WARNING",  # INFO logs every Hugging Face HTTP request
     instructions=(
         "Search the user's books and read exact pages for reading cards. "
-        "Assign pages only after reading them with `pages` in this session."
+        "Assign pages only after reading them with `pages` in this session. "
+        "The learning plan is shared between the IDE and the chat: read and change it "
+        "only with get_plan, update_plan and write_plan."
     ),
 )
 model_lock = threading.Lock()  # tools run in worker threads; load the model only once
+plan_lock = threading.Lock()   # one plan write at a time
 
 
 @contextmanager
@@ -93,6 +98,43 @@ def open_page(book: str, page: int, start: str | None = None, stop: str | None =
     with kb_errors():
         title, url, notes = kb.open_page(book, page, start, stop)
     return "\n".join([f"открыто: {title}, PDF с. {page}", url, *notes])
+
+
+class PlanEdit(TypedDict):
+    old: str  # exact text from get_plan; must occur once
+    new: str  # replacement; empty deletes old
+
+
+@server.tool()
+def get_plan() -> str:
+    """The learning plan, learning-plan.md: goal, deadline, core skills, reading plan, glossary,
+    skill levels and the current step. Read it at the start of a session, before planning.
+    """
+    with kb_errors():
+        return kb.read_plan()
+
+
+@server.tool()
+def update_plan(edits: list[PlanEdit]) -> str:
+    """Change parts of the learning plan: each edit replaces old with new, in order.
+
+    Each old must occur exactly once in the plan as it stands when that edit is applied;
+    if any edit fails, nothing is written. Use after each confirmed micro-cycle.
+    """
+    with kb_errors(), plan_lock:
+        kb.edit_plan([(edit["old"], edit["new"]) for edit in edits])
+    return f"план обновлён: правок {len(edits)}"
+
+
+@server.tool()
+def write_plan(content: str) -> str:
+    """Create the learning plan or replace it whole (format: state-template.md).
+
+    The previous version is kept as learning-plan.md.bak. For small changes use update_plan.
+    """
+    with kb_errors(), plan_lock:
+        kb.write_plan(content)
+    return f"план записан: {kb.PLAN}"
 
 
 if __name__ == "__main__":

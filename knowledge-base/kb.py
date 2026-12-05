@@ -21,7 +21,8 @@ open   — open the book in the browser at a PDF page.
     --stop TEXT   mark the line with this phrase red: stop before it (searched up to 15 pages on)
 scan   — books in books/ that are missing from catalog.json; --add appends draft entries for them.
 
-search, toc, pages and open_page return data; the MCP server server.py calls them too.
+search, toc, pages, open_page and the plan functions (read_plan, write_plan, edit_plan) return
+data; the MCP server server.py calls them too. learning-plan.md is at the repo root.
 Books, the catalog and the index live next to this script. METATUTOR_DATA points to another folder.
 """
 
@@ -48,6 +49,9 @@ BOOKS = DATA / "books"
 CONVERTED = DATA / "converted"
 INDEX = DATA / "index"
 CATALOG = DATA / "catalog.json"
+# The learning plan: at the repo root, where the skill keeps it, or next to the data if
+# METATUTOR_DATA is set. Resolved from this file, so Claude Desktop finds it from any working dir.
+PLAN = DATA / "learning-plan.md" if os.environ.get("METATUTOR_DATA") else KB.parent / "learning-plan.md"
 MODEL_NAME = "BAAI/bge-m3"  # multilingual: a Russian query finds English text
 
 BOOK_SUFFIXES = {".pdf", ".epub"}
@@ -218,7 +222,7 @@ STOP_COLOR = (1.0, 0.6, 0.6)      # red: the line to stop before
 STOP_LOOKAHEAD = 15               # how many pages after the start to look for the stop line
 
 
-def normalize(text):
+def normalize_line(text):
     """Lowercase, ligatures expanded (NFKC turns 'ﬁ' into 'fi'), whitespace collapsed."""
     return " ".join(unicodedata.normalize("NFKC", text).lower().split())
 
@@ -230,13 +234,13 @@ def find_line(page, phrase, below=None):
     """
     import pymupdf
 
-    wanted = normalize(phrase)
+    wanted = normalize_line(phrase)
     for block in page.get_text("dict")["blocks"]:
         for line in block.get("lines", []):
             rect = pymupdf.Rect(line["bbox"])
             if below is not None and rect.y0 <= below:
                 continue
-            text = normalize("".join(span["text"] for span in line["spans"]))
+            text = normalize_line("".join(span["text"] for span in line["spans"]))
             if wanted in text or (len(text) >= 10 and wanted.startswith(text)):
                 return rect
     return None
@@ -291,6 +295,41 @@ def mark_bounds(entry, page, start, stop):
         if not target.exists():
             raise
     return target, notes
+
+
+def read_plan():
+    """Text of learning-plan.md with '\\n' line ends."""
+    if not PLAN.exists():
+        raise KBError(f"плана ещё нет: {PLAN}. Создай его по шаблону state-template.md")
+    return PLAN.read_text(encoding="utf-8")
+
+
+def write_plan(text):
+    """Write learning-plan.md, keeping the previous version as learning-plan.md.bak.
+
+    Keeps the file's line ends: the IDE and the chat may edit the same file.
+    """
+    newline = "\n"
+    if PLAN.exists():
+        if b"\r\n" in PLAN.read_bytes():
+            newline = "\r\n"
+        PLAN.replace(PLAN.with_name(PLAN.name + ".bak"))
+    PLAN.parent.mkdir(parents=True, exist_ok=True)
+    PLAN.write_text(text.replace("\r\n", "\n"), encoding="utf-8", newline=newline)
+
+
+def edit_plan(edits):
+    """Apply (old, new) replacements in order and write once. Each old must occur exactly once
+    in the text as it stands when that edit is applied; otherwise nothing is written."""
+    text = read_plan()
+    for number, (old, new) in enumerate(edits, start=1):
+        old, new = old.replace("\r\n", "\n"), new.replace("\r\n", "\n")
+        count = text.count(old) if old else 0
+        if count != 1:
+            found = "не найден" if count == 0 else f"встречается {count} раз"
+            raise KBError(f"правка {number}: старый текст {found}, план не изменён. Перечитай план")
+        text = text.replace(old, new)
+    write_plan(text)
 
 
 def open_page(book, page, start=None, stop=None):
