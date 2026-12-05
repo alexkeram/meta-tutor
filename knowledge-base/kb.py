@@ -1,6 +1,6 @@
-"""Работа с базой знаний: поиск по книгам, оглавление, текст страниц, открытие книги.
+"""Knowledge base: search the books, read a table of contents or page text, open a book.
 
-Запуск из корня проекта:
+Run from the repo root:
 
     uv run --project knowledge-base python knowledge-base/kb.py search "булева индексация numpy" --level 1
     uv run --project knowledge-base python knowledge-base/kb.py toc pointer-pytorch
@@ -8,18 +8,25 @@
     uv run --project knowledge-base python knowledge-base/kb.py open pointer-pytorch 50
     uv run --project knowledge-base python knowledge-base/kb.py scan --add
 
-search — отрывки из книг по смыслу запроса (запрос можно писать по-русски).
-    --level N   только книги уровня не выше N (1 вводный, 2 средний, 3 продвинутый)
-    --book ID   только одна книга
-    --lang ru   только книги на этом языке
-    -k N        сколько отрывков вернуть (по умолчанию 5)
-toc    — оглавление книги со страницами PDF.
-pages  — текст указанных страниц PDF.
-open   — открыть книгу в браузере на странице PDF.
-scan   — книги из books/, которых нет в catalog.json; с --add дописывает для них заготовки.
+search — passages that match the query by meaning (the query may be in Russian).
+    --level N   only books with level <= N (1 intro, 2 intermediate, 3 advanced)
+    --book ID   only one book
+    --lang ru   only books in this language
+    -k N        how many passages to return (default 5)
+    --chars N   how many characters of each passage to print (default 350)
+toc    — table of contents with PDF pages.
+pages  — text of the given PDF pages.
+open   — open the book in the browser at a PDF page.
+    --start TEXT  mark the line with this phrase green: start reading here
+    --stop TEXT   mark the line with this phrase red: stop before it (searched up to 15 pages on)
+scan   — books in books/ that are missing from catalog.json; --add appends draft entries for them.
+
+search, toc, pages and open_page return data; the MCP server server.py calls them too.
+Books, the catalog and the index live next to this script. METATUTOR_DATA points to another folder.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -27,23 +34,25 @@ import subprocess
 import sys
 import unicodedata
 import webbrowser
+from functools import cache
 from pathlib import Path
 
-# У bge-m3 веса только в формате .bin. Без этой настройки transformers после загрузки
-# в фоне качает их копию в safetensors, и процесс не завершается, пока не докачает.
+# bge-m3 ships only .bin weights. Without this setting transformers downloads a safetensors
+# copy in the background after loading, and the process does not exit until that finishes.
 os.environ.setdefault("DISABLE_SAFETENSORS_CONVERSION", "1")
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 KB = Path(__file__).resolve().parent
-BOOKS = KB / "books"
-CONVERTED = KB / "converted"
-INDEX = KB / "index"
-MODEL_NAME = "BAAI/bge-m3"  # многоязычная модель: русский запрос находит английский текст
+DATA = Path(os.environ.get("METATUTOR_DATA") or KB)
+BOOKS = DATA / "books"
+CONVERTED = DATA / "converted"
+INDEX = DATA / "index"
+CATALOG = DATA / "catalog.json"
+MODEL_NAME = "BAAI/bge-m3"  # multilingual: a Russian query finds English text
 
-CATALOG = KB / "catalog.json"
 BOOK_SUFFIXES = {".pdf", ".epub"}
 
-# Chrome открывает PDF сразу на нужной странице (#page=N). Если его нет, берём браузер по умолчанию.
+# Chrome opens a PDF at the right page (#page=N). Without Chrome, use the default browser.
 CHROME_PATHS = [
     Path(r"C:\Program Files\Google\Chrome\Application\chrome.exe"),
     Path(r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe"),
@@ -54,6 +63,10 @@ CHROME_PATHS = [
 ]
 
 
+class KBError(Exception):
+    """An error for the user: the CLI prints it and exits, the server returns it to the agent."""
+
+
 def load_catalog():
     if not CATALOG.exists():
         return []
@@ -61,13 +74,17 @@ def load_catalog():
 
 
 def save_catalog(entries):
-    # Одна книга на строку: каталог удобно читать и править руками.
+    # One book per line, so the catalog is easy to read and edit by hand.
     lines = ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in entries)
     CATALOG.write_text(f"[\n{lines}\n]\n", encoding="utf-8")
 
 
+@cache
 def load_model():
-    """Модель эмбеддингов на видеокарте, если она есть, иначе на процессоре."""
+    """Embedding model on the GPU if there is one, otherwise on the CPU.
+
+    Loaded once per process: the server keeps it in memory between requests.
+    """
     import torch
     from sentence_transformers import SentenceTransformer
 
@@ -79,7 +96,7 @@ def load_model():
         device = "cpu"
     model = SentenceTransformer(MODEL_NAME, device=device)
     if device == "cuda":
-        model.half()  # половинная точность: вдвое меньше видеопамяти
+        model.half()  # half precision: half the GPU memory
     model.max_seq_length = 512
     return model
 
@@ -88,25 +105,25 @@ def find_entry(book_id):
     for entry in load_catalog():
         if entry["id"] == book_id:
             return entry
-    sys.exit(f"нет книги с id '{book_id}' в catalog.json")
+    raise KBError(f"нет книги с id '{book_id}' в catalog.json")
 
 
 def normalize(name):
-    # Файлы, скопированные с Mac, хранят «й» и «ё» двумя символами. Приводим к одному виду.
+    # Files copied from a Mac store й and ё as two characters each. Normalize to one form.
     return unicodedata.normalize("NFC", name).lower()
 
 
 def resolve(entry):
-    """Исходный файл книги в books/ по подстроке match."""
+    """The book's source file in books/, found by the match substring."""
     found = sorted(p for p in BOOKS.iterdir() if entry["match"] in normalize(p.name))
     return found[0] if found else None
 
 
 def pdf_path(entry):
-    """PDF, который индексируется и открывается: сам файл или конвертированный EPUB."""
+    """The PDF that gets indexed and opened: the file itself or the converted EPUB."""
     source = resolve(entry)
     if source is None:
-        sys.exit(f"файл книги '{entry['id']}' не найден в {BOOKS}")
+        raise KBError(f"файл книги '{entry['id']}' не найден в {BOOKS}")
     if source.suffix.lower() == ".pdf":
         return source
     return CONVERTED / f"{entry['id']}.pdf"
@@ -116,76 +133,220 @@ def page_url(entry, page):
     return f"{pdf_path(entry).as_uri()}#page={page}"
 
 
-def command_search(args):
+def search(query, level=None, book=None, lang=None, k=5):
+    """Passages that match the query by meaning, closest first."""
     import chromadb
 
     if not (INDEX / "chroma.sqlite3").exists():
-        sys.exit("индекс не построен: запусти build_index.py")
+        raise KBError("индекс не построен: запусти build_index.py")
     catalog = {entry["id"]: entry for entry in load_catalog()}
     conditions = []
-    if args.level:
-        conditions.append({"level": {"$lte": args.level}})
-    if args.book:
-        conditions.append({"book": args.book})
-    if args.lang:
-        conditions.append({"lang": args.lang})
+    if level:
+        conditions.append({"level": {"$lte": level}})
+    if book:
+        conditions.append({"book": book})
+    if lang:
+        conditions.append({"lang": lang})
     where = None
     if len(conditions) == 1:
         where = conditions[0]
     elif conditions:
         where = {"$and": conditions}
 
-    model = load_model()
-    vector = model.encode([args.query], normalize_embeddings=True)[0].tolist()
-
+    vector = load_model().encode([query], normalize_embeddings=True, show_progress_bar=False)[0].tolist()
     collection = chromadb.PersistentClient(path=str(INDEX)).get_collection("books")
-    found = collection.query(query_embeddings=[vector], n_results=args.k, where=where)
-    rows = zip(found["documents"][0], found["metadatas"][0], found["distances"][0])
-    for number, (text, meta, distance) in enumerate(rows, start=1):
-        entry = catalog.get(meta["book"], {"title": meta["book"]})
-        printed = f", печатная {meta['label']}" if meta["label"] else ""
-        print(
-            f"{number}. {meta['book']} | уровень {meta['level']} | {entry['title']}\n"
-            f"   раздел: {meta['chapter'] or 'нет в оглавлении'}\n"
-            f"   PDF с. {meta['page']}{printed} | близость {1 - distance / 2:.2f}\n"
-            f"   {text[:args.chars]}\n"
-        )
+    found = collection.query(query_embeddings=[vector], n_results=k, where=where)
+    hits = []
+    for text, meta, distance in zip(found["documents"][0], found["metadatas"][0], found["distances"][0]):
+        hits.append({
+            "book": meta["book"],
+            "title": catalog.get(meta["book"], {}).get("title", meta["book"]),
+            "level": meta["level"],
+            "chapter": meta["chapter"],
+            "page": meta["page"],
+            "label": meta["label"],  # printed page number, if the PDF has one
+            "score": round(1 - distance / 2, 2),  # cosine similarity
+            "text": text,
+        })
+    return hits
 
 
-def command_toc(args):
+def toc(book, depth=2):
+    """Table of contents: level, title, PDF page.
+
+    If fewer than 3 entries fit within depth (some PDFs nest every chapter
+    under one bookmark), the depth is increased until at least 3 fit.
+    """
     import pymupdf
 
-    doc = pymupdf.open(pdf_path(find_entry(args.book)))
-    entries = [e for e in doc.get_toc() if e[0] <= args.depth]
-    if not entries:
-        print("в файле нет оглавления; ищи разделы через search")
-    for level, title, page in entries:
-        print(f"{'  ' * (level - 1)}{' '.join(str(title).split())} — PDF с. {page}")
+    doc = pymupdf.open(pdf_path(find_entry(book)))
+    outline = doc.get_toc()
+    deepest = max((level for level, _, _ in outline), default=0)
+    while depth < deepest and sum(level <= depth for level, _, _ in outline) < 3:
+        depth += 1
+    return [
+        {"level": level, "title": " ".join(str(title).split()), "page": page}
+        for level, title, page in outline
+        if level <= depth
+    ]
 
 
-def command_pages(args):
+def parse_range(text):
+    """'48-51' -> (48, 51), '50' -> (50, 50)."""
+    first, _, last = str(text).partition("-")
+    try:
+        return int(first), int(last or first)
+    except ValueError:
+        raise KBError(f"диапазон страниц пишется как 48-51 или 50, получено '{text}'") from None
+
+
+def pages(book, first, last):
+    """Text of PDF pages from first to last inclusive."""
     import pymupdf
 
-    first, _, last = args.range.partition("-")
-    first, last = int(first), int(last or first)
-    doc = pymupdf.open(pdf_path(find_entry(args.book)))
+    doc = pymupdf.open(pdf_path(find_entry(book)))
     if first < 1 or first > doc.page_count:
-        sys.exit(f"в книге {doc.page_count} страниц PDF, страницы {first} нет")
-    for number in range(first, min(last, doc.page_count) + 1):
-        print(f"--- PDF с. {number} ---")
-        print(doc[number - 1].get_text().strip())
+        raise KBError(f"в книге {doc.page_count} страниц PDF, страницы {first} нет")
+    return [
+        {"page": number, "text": doc[number - 1].get_text().strip()}
+        for number in range(first, min(last, doc.page_count) + 1)
+    ]
 
 
-def command_open(args):
-    entry = find_entry(args.book)
-    url = page_url(entry, args.page)
+START_COLOR = (0.55, 0.9, 0.55)   # green: the line to start reading from
+STOP_COLOR = (1.0, 0.6, 0.6)      # red: the line to stop before
+STOP_LOOKAHEAD = 15               # how many pages after the start to look for the stop line
+
+
+def normalize(text):
+    """Lowercase, ligatures expanded (NFKC turns 'ﬁ' into 'fi'), whitespace collapsed."""
+    return " ".join(unicodedata.normalize("NFKC", text).lower().split())
+
+
+def find_line(page, phrase, below=None):
+    """Rectangle of the first text line that contains the phrase or with which the phrase starts.
+
+    below: only lines lower on the page than this y coordinate.
+    """
+    import pymupdf
+
+    wanted = normalize(phrase)
+    for block in page.get_text("dict")["blocks"]:
+        for line in block.get("lines", []):
+            rect = pymupdf.Rect(line["bbox"])
+            if below is not None and rect.y0 <= below:
+                continue
+            text = normalize("".join(span["text"] for span in line["spans"]))
+            if wanted in text or (len(text) >= 10 and wanted.startswith(text)):
+                return rect
+    return None
+
+
+def mark_bounds(entry, page, start, stop):
+    """Copy the book with the start line marked green and the stop line red.
+
+    Returns the copy's path and notes about phrases that were not found.
+    The source file is never changed.
+    """
+    import pymupdf
+
+    doc = pymupdf.open(pdf_path(entry))
+    if page < 1 or page > doc.page_count:
+        raise KBError(f"в книге {doc.page_count} страниц PDF, страницы {page} нет")
+    notes = []
+    start_y = None  # on the start page the stop line must be below the start line
+    for phrase, color, first, last, name in [
+        (start, START_COLOR, page, page, "начала"),
+        (stop, STOP_COLOR, page, min(page + STOP_LOOKAHEAD, doc.page_count), "конца"),
+    ]:
+        if not phrase:
+            continue
+        for number in range(first, last + 1):
+            # Keep the page in a variable: an annotation of a garbage-collected page is unusable.
+            current = doc[number - 1]
+            rect = find_line(current, phrase, start_y if number == page else None)
+            if color == START_COLOR and rect is not None:
+                start_y = rect.y0
+            if rect is not None:
+                annot = current.add_highlight_annot(rect)
+                annot.set_colors(stroke=color)
+                annot.update()
+                break
+        else:
+            notes.append(f"строка {name} «{phrase}» не найдена на с. {first}–{last}")
+    # One file per card: the browser may still hold the previous copy open (Windows locks it).
+    # Same arguments give the same copy, so a locked file that already exists is reused.
+    key = hashlib.sha1(repr((entry["id"], page, start, stop)).encode()).hexdigest()[:10]
+    target = CONVERTED / f"_card_{key}.pdf"
+    CONVERTED.mkdir(parents=True, exist_ok=True)
+    for old in CONVERTED.glob("_card_*.pdf"):
+        if old != target:
+            try:
+                old.unlink()
+            except OSError:
+                pass  # still open in the browser; removed next time
+    try:
+        doc.save(target, garbage=1)
+    except Exception:
+        if not target.exists():
+            raise
+    return target, notes
+
+
+def open_page(book, page, start=None, stop=None):
+    """Open the book in the user's browser at a PDF page.
+
+    start and stop are short phrases from the lines where reading starts and before which
+    it stops; those lines are marked in a copy of the book. Returns the title, the URL
+    and notes about phrases that were not found.
+    """
+    entry = find_entry(book)
+    notes = []
+    if start or stop:
+        path, notes = mark_bounds(entry, page, start, stop)
+        url = f"{path.as_uri()}#page={page}"
+    else:
+        url = page_url(entry, page)
     chrome = next((p for p in CHROME_PATHS if p.exists()), None)
     if chrome is not None:
         subprocess.Popen([str(chrome), url])
     elif not webbrowser.open(url):
-        sys.exit(f"браузер не найден. Открой адрес вручную: {url}")
-    print(f"открыто: {entry['title']}, PDF с. {args.page}")
+        raise KBError(f"браузер не найден. Открой адрес вручную: {url}")
+    return entry["title"], url, notes
+
+
+def command_search(args):
+    hits = search(args.query, args.level, args.book, args.lang, args.k)
+    for number, hit in enumerate(hits, start=1):
+        printed = f", печатная {hit['label']}" if hit["label"] else ""
+        print(
+            f"{number}. {hit['book']} | уровень {hit['level']} | {hit['title']}\n"
+            f"   раздел: {hit['chapter'] or 'нет в оглавлении'}\n"
+            f"   PDF с. {hit['page']}{printed} | близость {hit['score']:.2f}\n"
+            f"   {hit['text'][:args.chars]}\n"
+        )
+
+
+def command_toc(args):
+    entries = toc(args.book, args.depth)
+    if not entries:
+        print("в файле нет оглавления; ищи разделы через search")
+    for item in entries:
+        print(f"{'  ' * (item['level'] - 1)}{item['title']} — PDF с. {item['page']}")
+
+
+def command_pages(args):
+    for item in pages(args.book, *parse_range(args.range)):
+        print(f"--- PDF с. {item['page']} ---")
+        print(item["text"])
+
+
+def command_open(args):
+    title, url, notes = open_page(args.book, args.page, args.start, args.stop)
+    print(f"открыто: {title}, PDF с. {args.page}")
     print(url)
+    for note in notes:
+        print(note)
 
 
 TRANSLIT = dict(zip(
@@ -195,17 +356,17 @@ TRANSLIT = dict(zip(
 
 
 def clean_title(name):
-    """Название из имени файла: без расширения, подчёркиваний и ведущих значков."""
+    """Title from a filename: no extension, no underscores, no leading symbols."""
     title = " ".join(Path(name).stem.replace("_", " ").split())
     return title.lstrip("+-–—#*· ").strip() or Path(name).stem
 
 
 def make_id(name, taken):
-    """Короткий идентификатор из имени файла: латиница, цифры и дефисы."""
+    """Short id from a filename: Latin letters, digits and hyphens."""
     stem = "".join(TRANSLIT.get(char, char) for char in normalize(Path(name).stem))
     words = re.sub(r"[^a-z0-9]+", " ", stem).split()
     base = ""
-    for word in words:  # не длиннее 40 символов и не обрывая слово
+    for word in words:  # at most 40 characters, without cutting a word
         if base and len(base) + 1 + len(word) > 40:
             break
         base = f"{base}-{word}" if base else word[:40]
@@ -275,6 +436,8 @@ def main():
     opener = commands.add_parser("open")
     opener.add_argument("book")
     opener.add_argument("page", type=int)
+    opener.add_argument("--start", help="phrase from the line to start reading from (marked green)")
+    opener.add_argument("--stop", help="phrase from the line to stop before (marked red)")
     opener.set_defaults(run=command_open)
 
     scan = commands.add_parser("scan")
@@ -282,7 +445,10 @@ def main():
     scan.set_defaults(run=command_scan)
 
     args = parser.parse_args()
-    args.run(args)
+    try:
+        args.run(args)
+    except KBError as error:
+        sys.exit(str(error))
 
 
 if __name__ == "__main__":

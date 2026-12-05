@@ -22,6 +22,7 @@
 - `index/` — векторная база ChromaDB. Создаётся `build_index.py`, вручную не править.
 - `kb.py` — поиск, оглавление, текст страниц, открытие книги на странице, сверка `books/` с каталогом.
 - `build_index.py` — строит индекс по каталогу.
+- `server.py` — MCP-сервер с теми же функциями, что у `kb.py`. Claude Code запускает его сам по `.mcp.json` из корня репозитория и держит модель в памяти, поэтому поиск после первого занимает доли секунды.
 - `pyproject.toml`, `uv.lock` — зависимости.
 
 ## Команды
@@ -35,8 +36,12 @@ uv run --project knowledge-base python knowledge-base/build_index.py
 uv run --project knowledge-base python knowledge-base/kb.py search "как работает морфология в OpenCV" --level 1
 uv run --project knowledge-base python knowledge-base/kb.py toc pointer-pytorch
 uv run --project knowledge-base python knowledge-base/kb.py pages pointer-pytorch 48-51
-uv run --project knowledge-base python knowledge-base/kb.py open pointer-pytorch 50
+uv run --project knowledge-base python knowledge-base/kb.py open pointer-pytorch 50 --start "Первые слова отрывка" --stop "Слова, перед которыми остановиться"
 ```
+
+`open` с `--start` и `--stop` открывает копию книги, где строка начала выделена зелёным, а строка конца — красным. Копия лежит в `converted/_card_*.pdf`, исходный файл не меняется.
+
+Книгам, каталогу и индексу можно выделить другую папку: путь к ней задаёт переменная окружения `METATUTOR_DATA`.
 
 ## Запись в каталоге
 

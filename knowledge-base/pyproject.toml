@@ -8,14 +8,15 @@ dependencies = [
     "chromadb",
     "sentence-transformers",
     "torch",
+    "mcp>=2.3.0",
 ]
 
-# Это не устанавливаемый пакет, а набор скриптов со своим окружением.
+# Not an installable package: a set of scripts with their own environment.
 [tool.uv]
 package = false
 
-# torch с CUDA для Windows и Linux: колёса с PyPI под Windows только CPU.
-# На macOS torch ставится с PyPI и работает на CPU или Apple GPU (mps).
+# CUDA torch on Windows and Linux: PyPI wheels for Windows are CPU-only.
+# On macOS torch comes from PyPI and runs on the CPU or the Apple GPU (mps).
 [[tool.uv.index]]
 name = "pytorch-cu130"
 url = "https://download.pytorch.org/whl/cu130"

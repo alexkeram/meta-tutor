@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "metatutor": {
+      "command": "uv",
+      "args": ["run", "--quiet", "--project", "knowledge-base", "python", "knowledge-base/server.py"]
+    }
+  }
+}

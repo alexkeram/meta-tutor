@@ -1,18 +1,18 @@
-"""Строит векторный индекс по книгам из catalog.json.
+"""Build the vector index for the books in catalog.json.
 
-Запуск из корня проекта:
+Run from the repo root:
 
     uv run --project knowledge-base python knowledge-base/build_index.py
 
-Уже проиндексированные книги пропускаются. Чтобы пересобрать одну книгу:
+Books already in the index are skipped. To rebuild one book:
 
     uv run --project knowledge-base python knowledge-base/build_index.py --rebuild pointer-pytorch
 
-Что делает для каждой книги из каталога:
-1. Находит файл в books/ по подстроке "match".
-2. EPUB один раз конвертирует в PDF (папка converted/), чтобы у страниц были постоянные номера.
-3. Достаёт текст по страницам, режет на куски, считает эмбеддинги (на видеокарте, если она есть).
-4. Кладёт куски в ChromaDB (папка index/) с метаданными: книга, уровень, глава, страница.
+For each book in the catalog:
+1. Find the file in books/ by the "match" substring.
+2. Convert an EPUB to PDF once (converted/), so pages keep fixed numbers.
+3. Extract text page by page, split it into chunks, embed them (on the GPU if there is one).
+4. Store the chunks in ChromaDB (index/) with metadata: book, level, chapter, page.
 """
 
 import sys
@@ -22,12 +22,12 @@ import pymupdf
 
 from kb import BOOKS, CONVERTED, INDEX, load_catalog, load_model, pdf_path, resolve
 
-CHUNK_CHARS = 1200  # примерный размер куска текста
-MIN_PAGE_CHARS = 150  # страницы короче считаем пустыми (обложки, картинки)
+CHUNK_CHARS = 1200  # approximate chunk size
+MIN_PAGE_CHARS = 150  # shorter pages count as empty (covers, images)
 
 
 def ensure_pdf(entry):
-    """Возвращает путь к PDF книги; EPUB при первом обращении конвертирует."""
+    """Path to the book's PDF; an EPUB is converted on first use."""
     source = resolve(entry)
     if source is None:
         return None
@@ -43,13 +43,13 @@ def ensure_pdf(entry):
             try:
                 pdf.set_toc(toc)
             except Exception:
-                pass  # оглавление не критично: поиск работает и без него
+                pass  # the TOC is optional: search works without it
         pdf.save(target)
     return target
 
 
 def chapter_for_pages(doc):
-    """Для каждой страницы — заголовки первого и второго уровня, внутри которых она лежит."""
+    """For each page, the level-1 and level-2 headings it falls under."""
     toc = [e for e in doc.get_toc() if e[0] <= 2 and e[2] > 0]
     result = []
     top, sub, position = "", "", 0
@@ -67,7 +67,7 @@ def chapter_for_pages(doc):
 
 
 def split_page(text):
-    """Режет текст страницы на куски примерно по CHUNK_CHARS, по границам абзацев."""
+    """Split page text into chunks of about CHUNK_CHARS at paragraph breaks."""
     paragraphs = [" ".join(p.split()) for p in text.split("\n\n")]
     chunks, current = [], ""
     for paragraph in paragraphs:
@@ -77,7 +77,7 @@ def split_page(text):
             chunks.append(current)
             current = ""
         current = (current + " " + paragraph).strip()
-        while len(current) > CHUNK_CHARS * 2:  # очень длинный абзац без разрывов
+        while len(current) > CHUNK_CHARS * 2:  # a very long paragraph with no breaks
             chunks.append(current[:CHUNK_CHARS])
             current = current[CHUNK_CHARS:]
     if current:
@@ -140,7 +140,7 @@ def main():
         vectors = model.encode(
             texts, batch_size=16, normalize_embeddings=True, show_progress_bar=False
         )
-        for start in range(0, len(ids), 2000):  # ChromaDB ограничивает размер одной вставки
+        for start in range(0, len(ids), 2000):  # ChromaDB limits the size of one insert
             end = start + 2000
             collection.add(
                 ids=ids[start:end],

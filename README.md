@@ -117,7 +117,7 @@ Run them from the repository root.
 | `kb.py search "query" --level 1` | Passages that match the query by meaning. Filters: `--level N`, `--book ID`, `--lang ru`, `-k N` |
 | `kb.py toc ID` | The book's table of contents with PDF pages |
 | `kb.py pages ID 48-51` | The text of the given PDF pages |
-| `kb.py open ID 50` | Open the book in the browser at that page |
+| `kb.py open ID 50 [--start TEXT] [--stop TEXT]` | Open the book in the browser at that page; the lines with the start and stop phrases are highlighted green and red |
 | `kb.py scan [--add]` | List books not in the catalog yet; `--add` creates draft entries for them |
 | `build_index.py [--rebuild ID]` | Index new catalog entries, or reindex one book |
 
