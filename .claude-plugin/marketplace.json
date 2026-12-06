@@ -1,0 +1,12 @@
+{
+  "name": "meta-tutor",
+  "description": "MetaTutor: a personal tutor for Claude Code that teaches from your own books.",
+  "owner": {"name": "alexkeram"},
+  "plugins": [
+    {
+      "name": "metatutor",
+      "source": "./",
+      "description": "Personal tutor that teaches from your own books: semantic search over your PDF and EPUB books, reading cards with exact pages, and a working prototype every day by the deadline you set."
+    }
+  ]
+}

@@ -2,18 +2,18 @@
 
 The user reads theory in their own books. The assistant finds the right place, checks that it fits the user's level and gives a reading card. Your own retelling of theory does not replace the source.
 
-The base is the `knowledge-base/` folder in the project root: books, the `catalog.json` catalog, the vector index and the `kb.py` script. If the folder or the index is missing, say so briefly and follow the section "If the base has no suitable place".
+The base holds the user's books, the `catalog.json` catalog and the vector index: in `.metatutor/` in the project root when the tutor is installed as a plugin, in `knowledge-base/` in the cloned repository. If the tutor is not set up yet, follow setup.md. If the index has no books for the topic, follow the section "If the base has no suitable place".
 
 ## Commands
 
 If the `metatutor` MCP server's tools (`list_books`, `search`, `toc`, `pages`, `open_page`) are available, use them: the search model is already loaded and answers come faster. Parameters are the same as for the commands below; `pages` returns at most 8 pages per call, `list_books` replaces reading `catalog.json`.
 
-Otherwise run `kb.py` from the project root.
+Otherwise run `kb.py` through the launcher from the project root (`<LAUNCH>` as in setup.md).
 
-- `uv run --project knowledge-base python knowledge-base/kb.py search "query" --level 1`: passages that match the query by meaning. Write the query in any language: search finds passages in books in other languages too. Parameters: `--level N` (books of level N or lower), `--book ID`, `--lang ru`, `-k N`.
-- `... kb.py pages ID 48-51`: text of PDF pages.
-- `... kb.py toc ID`: the book's table of contents.
-- `... kb.py open ID 50 --start "phrase" --stop "phrase"`: open the book in the user's browser at that PDF page. In a copy of the book the line with the `--start` phrase is highlighted green and the line with the `--stop` phrase red (searched up to 15 pages ahead). Take the phrase verbatim from the `pages` text, 3–6 words from one line, preferably the start of a heading or paragraph. If the phrase is not found, the book still opens and the command says so.
+- `<LAUNCH> kb search "query" --level 1`: passages that match the query by meaning. Write the query in any language: search finds passages in books in other languages too. Parameters: `--level N` (books of level N or lower), `--book ID`, `--lang ru`, `-k N`.
+- `<LAUNCH> kb pages ID 48-51`: text of PDF pages.
+- `<LAUNCH> kb toc ID`: the book's table of contents.
+- `<LAUNCH> kb open ID 50 --start "phrase" --stop "phrase"`: open the book in the user's browser at that PDF page. In a copy of the book the line with the `--start` phrase is highlighted green and the line with the `--stop` phrase red (searched up to 15 pages ahead). Take the phrase verbatim from the `pages` text, 3–6 words from one line, preferably the start of a heading or paragraph. If the phrase is not found, the book still opens and the command says so.
 
 Read `catalog.json` (or `list_books`) once per session: it has the book ids, level, language, topics and the framework the book's code uses.
 

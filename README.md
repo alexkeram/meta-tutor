@@ -55,13 +55,36 @@ The knowledge base does not depend on any skill, so you can add your own to `.cl
 
 ## Requirements
 
-- [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) (CLI, or the extension for VS Code or JetBrains)
+- [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) (CLI, the extension for VS Code or JetBrains, or the Code tab of the Claude desktop app)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs Python 3.12 and all dependencies itself
-- Git
+- Git, only for the template install
 - About 6 GB of free disk space for PyTorch and the embedding model, plus the index
 - An NVIDIA GPU is recommended. Without one, everything still works on the CPU (or on Apple Silicon through `mps`), but indexing a large library takes much longer.
 
-## Quick start
+## Install as a plugin (recommended)
+
+The tutor lives in your own project: your code, the plan and the daily prototypes stay next to each other.
+
+**1. Install the plugin** in Claude Code:
+
+```
+/plugin marketplace add alexkeram/meta-tutor
+/plugin install metatutor@meta-tutor
+```
+
+Restart Claude Code after installing.
+
+**2. Open your project** (any folder, even an empty one) and say:
+
+> Set up the tutor
+
+Claude creates a `.metatutor/` folder in the project and adds it to `.gitignore`, installs the Python environment, tells you where to put your PDF and EPUB books, fills in the catalog, builds the search index and checks that search works. It explains each step and how long it takes. At one point it may ask you to reconnect the `metatutor` server: type `/mcp` and reconnect it.
+
+**3. Start studying**, as in step 5 below. The plan `learning-plan.md` and the `day_NN/` prototypes appear in the project root; you can commit them with your code.
+
+## Install as a template (clone)
+
+Use this if you want the whole repository, for example to change the skill.
 
 **1. Clone the repository**
 
@@ -137,6 +160,8 @@ Run them from the repository root.
 Each command starts with `uv run --project knowledge-base python knowledge-base/`. You rarely need to type them yourself, because the agent runs them for you. More details are in [knowledge-base/README.md](knowledge-base/README.md) (in Russian).
 
 ## Project layout
+
+With the plugin, your project gets `.metatutor/` (books, catalog, index, Python environment; not committed), `learning-plan.md` and `day_NN/`. In the cloned template:
 
 ```
 .claude/skills/              skills for Claude Code

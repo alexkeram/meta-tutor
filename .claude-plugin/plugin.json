@@ -1,0 +1,22 @@
+{
+  "name": "metatutor",
+  "version": "0.1.0",
+  "description": "Personal tutor that teaches from your own books: semantic search over your PDF and EPUB books, reading cards with exact pages, and a working prototype every day by the deadline you set.",
+  "author": {
+    "name": "alexkeram"
+  },
+  "homepage": "https://github.com/alexkeram/meta-tutor",
+  "repository": "https://github.com/alexkeram/meta-tutor",
+  "license": "MIT",
+  "keywords": [
+    "learning",
+    "tutor",
+    "books",
+    "rag",
+    "study",
+    "metatutor",
+    "coach"
+  ],
+  "skills": "./.claude/skills/",
+  "icon": "./logo.jpg"
+}

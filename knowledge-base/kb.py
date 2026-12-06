@@ -147,7 +147,7 @@ def search(query, level=None, book=None, lang=None, k=5):
     import chromadb
 
     if not (INDEX / "chroma.sqlite3").exists():
-        raise KBError("the index is not built: run build_index.py")
+        raise KBError("the index is not built: run build_index.py (launch.py index)")
     catalog = {entry["id"]: entry for entry in load_catalog()}
     conditions = []
     if level:
@@ -475,7 +475,7 @@ def command_scan(args):
         })
         print(f"+ {book_id}")
     save_catalog(catalog)
-    print(f"\nadded: {len(missing)}. Fill in title, level, lang, code and topics, then run build_index.py")
+    print(f"\nadded: {len(missing)}. Fill in title, level, lang, code and topics, then build the index: build_index.py (launch.py index)")
 
 
 def main():

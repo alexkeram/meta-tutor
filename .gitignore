@@ -26,3 +26,6 @@ scrins/
 Thumbs.db
 .idea/
 .vscode/
+
+# Tutor data when the plugin is enabled in this repo
+.metatutor/

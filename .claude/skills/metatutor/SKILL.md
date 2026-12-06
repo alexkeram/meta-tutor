@@ -76,6 +76,7 @@ All links below lead directly from this file.
 - [sources.md](references/sources.md): read before drawing up the reading plan and when adding new material.
 - [examples.md](references/examples.md): read before the first session as a model of concreteness and of changing help.
 - [state-template.md](references/state-template.md): use when creating or restoring the plan and the state.
+- [setup.md](references/setup.md): read when the tutor is not set up yet (the `metatutor` server offers only `setup_status`), when the user asks to set it up, or to add books.
 - [scenarios.md](evals/scenarios.md): use when checking or changing the skill itself. Not needed during a normal session.
 
 If a reference file is unavailable, say so briefly and continue by the main rules. Do not claim to have read material you could not read.

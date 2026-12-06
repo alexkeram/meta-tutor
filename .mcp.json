@@ -2,7 +2,10 @@
   "mcpServers": {
     "metatutor": {
       "command": "uv",
-      "args": ["run", "--no-project", "--quiet", "--python", "3.12", "knowledge-base/launch.py"]
+      "args": [
+        "run", "--no-project", "--quiet", "--python", "3.12", "python", "-c",
+        "import os, runpy; runpy.run_path(os.path.join(os.environ.get('CLAUDE_PLUGIN_ROOT', '.'), 'knowledge-base', 'launch.py'), run_name='__main__')"
+      ]
     }
   }
 }

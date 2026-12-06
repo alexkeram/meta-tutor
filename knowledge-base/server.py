@@ -1,7 +1,8 @@
 """MCP server over the knowledge base: search, table of contents, page text, opening a book,
 and the shared learning plan (learning-plan.md), so the IDE and the chat see the same progress.
 
-Claude Code starts it from .mcp.json at the repo root. Manual start from the repo root:
+Claude Code starts it through launch.py (.mcp.json at the repo root, also the plugin's).
+Manual start from the repo root:
 
     uv run --project knowledge-base python knowledge-base/server.py
 
@@ -12,6 +13,7 @@ it takes too long for a tool call.
 
 import threading
 from contextlib import contextmanager
+from pathlib import Path
 from typing import TypedDict
 
 from mcp.server.mcpserver import MCPServer
@@ -19,6 +21,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 
 import kb
 
+LAUNCH = f'uv run --no-project --quiet --python 3.12 "{(Path(__file__).resolve().parent / "launch.py").as_posix()}"'
 MAX_PAGES = 8  # pages per call, so one read does not flood the context
 
 server = MCPServer(
@@ -32,7 +35,9 @@ server = MCPServer(
         "a study session, even with one word like 'continue' in any language, call get_plan first. "
         "Before giving code for a file in day_NN/, read the user's version with read_code. "
         "Talk to the user only in the language they started in or asked for, including short "
-        "notes between tool calls; books may be in any language and search works across languages."
+        "notes between tool calls; books may be in any language and search works across languages. "
+        f"To add books later: the user copies them into {kb.BOOKS}, then run `{LAUNCH} kb scan --add`, "
+        f"fill in the new catalog entries (the metatutor skill's references/setup.md) and run `{LAUNCH} index`."
     ),
 )
 model_lock = threading.Lock()  # tools run in worker threads; load the model only once
