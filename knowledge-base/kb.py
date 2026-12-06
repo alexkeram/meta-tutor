@@ -2,7 +2,7 @@
 
 Run from the repo root:
 
-    uv run --project knowledge-base python knowledge-base/kb.py search "булева индексация numpy" --level 1
+    uv run --project knowledge-base python knowledge-base/kb.py search "numpy boolean indexing" --level 1
     uv run --project knowledge-base python knowledge-base/kb.py toc pointer-pytorch
     uv run --project knowledge-base python knowledge-base/kb.py pages pointer-pytorch 48-51
     uv run --project knowledge-base python knowledge-base/kb.py open pointer-pytorch 50
@@ -22,8 +22,9 @@ open   — open the book in the browser at a PDF page.
 scan   — books in books/ that are missing from catalog.json; --add appends draft entries for them.
 
 search, toc, pages, open_page and the plan functions (read_plan, write_plan, edit_plan) return
-data; the MCP server server.py calls them too. learning-plan.md is at the repo root.
-Books, the catalog and the index live next to this script. METATUTOR_DATA points to another folder.
+data; the MCP server server.py calls them too. learning-plan.md and day_NN/ are in the project
+folder: the repo root, or METATUTOR_PROJECT. Books, the catalog and the index live next to this
+script, or in METATUTOR_DATA.
 """
 
 import argparse
@@ -49,10 +50,11 @@ BOOKS = DATA / "books"
 CONVERTED = DATA / "converted"
 INDEX = DATA / "index"
 CATALOG = DATA / "catalog.json"
-# The learning plan: at the repo root, where the skill keeps it, or next to the data if
-# METATUTOR_DATA is set. Resolved from this file, so Claude Desktop finds it from any working dir.
-PLAN = DATA / "learning-plan.md" if os.environ.get("METATUTOR_DATA") else KB.parent / "learning-plan.md"
-STUDY = PLAN.parent          # the day_NN/ prototype folders sit next to the plan
+# The user's project: the learning plan and the day_NN/ prototypes. By default the repo root,
+# resolved from this file, so Claude Desktop finds it from any working dir.
+PROJECT = Path(os.environ.get("METATUTOR_PROJECT") or KB.parent)
+PLAN = PROJECT / "learning-plan.md"
+STUDY = PROJECT              # the day_NN/ prototype folders sit next to the plan
 CODE_SKIP = {"__pycache__", ".ipynb_checkpoints", ".venv"}
 MAX_CODE_BYTES = 200_000     # one read must not flood the context
 MODEL_NAME = "BAAI/bge-m3"  # multilingual: a Russian query finds English text
@@ -112,7 +114,7 @@ def find_entry(book_id):
     for entry in load_catalog():
         if entry["id"] == book_id:
             return entry
-    raise KBError(f"нет книги с id '{book_id}' в catalog.json")
+    raise KBError(f"no book with id '{book_id}' in catalog.json")
 
 
 def normalize(name):
@@ -130,7 +132,7 @@ def pdf_path(entry):
     """The PDF that gets indexed and opened: the file itself or the converted EPUB."""
     source = resolve(entry)
     if source is None:
-        raise KBError(f"файл книги '{entry['id']}' не найден в {BOOKS}")
+        raise KBError(f"book file for '{entry['id']}' not found in {BOOKS}")
     if source.suffix.lower() == ".pdf":
         return source
     return CONVERTED / f"{entry['id']}.pdf"
@@ -145,7 +147,7 @@ def search(query, level=None, book=None, lang=None, k=5):
     import chromadb
 
     if not (INDEX / "chroma.sqlite3").exists():
-        raise KBError("индекс не построен: запусти build_index.py")
+        raise KBError("the index is not built: run build_index.py")
     catalog = {entry["id"]: entry for entry in load_catalog()}
     conditions = []
     if level:
@@ -204,7 +206,7 @@ def parse_range(text):
     try:
         return int(first), int(last or first)
     except ValueError:
-        raise KBError(f"диапазон страниц пишется как 48-51 или 50, получено '{text}'") from None
+        raise KBError(f"write a page range as 48-51 or 50, got '{text}'") from None
 
 
 def pages(book, first, last):
@@ -213,7 +215,7 @@ def pages(book, first, last):
 
     doc = pymupdf.open(pdf_path(find_entry(book)))
     if first < 1 or first > doc.page_count:
-        raise KBError(f"в книге {doc.page_count} страниц PDF, страницы {first} нет")
+        raise KBError(f"the book has {doc.page_count} PDF pages, there is no page {first}")
     return [
         {"page": number, "text": doc[number - 1].get_text().strip()}
         for number in range(first, min(last, doc.page_count) + 1)
@@ -259,12 +261,12 @@ def mark_bounds(entry, page, start, stop):
 
     doc = pymupdf.open(pdf_path(entry))
     if page < 1 or page > doc.page_count:
-        raise KBError(f"в книге {doc.page_count} страниц PDF, страницы {page} нет")
+        raise KBError(f"the book has {doc.page_count} PDF pages, there is no page {page}")
     notes = []
     start_y = None  # on the start page the stop line must be below the start line
     for phrase, color, first, last, name in [
-        (start, START_COLOR, page, page, "начала"),
-        (stop, STOP_COLOR, page, min(page + STOP_LOOKAHEAD, doc.page_count), "конца"),
+        (start, START_COLOR, page, page, "start"),
+        (stop, STOP_COLOR, page, min(page + STOP_LOOKAHEAD, doc.page_count), "stop"),
     ]:
         if not phrase:
             continue
@@ -280,7 +282,7 @@ def mark_bounds(entry, page, start, stop):
                 annot.update()
                 break
         else:
-            notes.append(f"строка {name} «{phrase}» не найдена на с. {first}–{last}")
+            notes.append(f"{name} line \"{phrase}\" not found on pages {first}-{last}")
     # One file per card: the browser may still hold the previous copy open (Windows locks it).
     # Same arguments give the same copy, so a locked file that already exists is reused.
     key = hashlib.sha1(repr((entry["id"], page, start, stop)).encode()).hexdigest()[:10]
@@ -315,21 +317,21 @@ def read_code(relative):
     path = (STUDY / relative).resolve()
     inside = path.relative_to(STUDY.resolve()).parts if path.is_relative_to(STUDY.resolve()) else ()
     if len(inside) < 2 or not inside[0].startswith("day_"):
-        raise KBError(f"читать можно только файлы в папках day_*, получено '{relative}'")
+        raise KBError(f"only files inside day_* folders can be read, got '{relative}'")
     if not path.is_file():
-        raise KBError(f"файла '{relative}' нет. Список файлов даёт read_code без пути")
+        raise KBError(f"no file '{relative}'. read_code without a path lists the files")
     if path.stat().st_size > MAX_CODE_BYTES:
-        raise KBError(f"файл '{relative}' больше {MAX_CODE_BYTES // 1000} КБ: это не код, а данные")
+        raise KBError(f"file '{relative}' is over {MAX_CODE_BYTES // 1000} KB: that is data, not code")
     try:
         return path.read_text(encoding="utf-8")
     except UnicodeDecodeError:
-        raise KBError(f"файл '{relative}' не текстовый") from None
+        raise KBError(f"file '{relative}' is not text") from None
 
 
 def read_plan():
     """Text of learning-plan.md with '\\n' line ends."""
     if not PLAN.exists():
-        raise KBError(f"плана ещё нет: {PLAN}. Создай его по шаблону state-template.md")
+        raise KBError(f"no plan yet: {PLAN}. Create it from the state-template.md template")
     return PLAN.read_text(encoding="utf-8")
 
 
@@ -355,8 +357,8 @@ def edit_plan(edits):
         old, new = old.replace("\r\n", "\n"), new.replace("\r\n", "\n")
         count = text.count(old) if old else 0
         if count != 1:
-            found = "не найден" if count == 0 else f"встречается {count} раз"
-            raise KBError(f"правка {number}: старый текст {found}, план не изменён. Перечитай план")
+            found = "not found" if count == 0 else f"found {count} times"
+            raise KBError(f"edit {number}: old text {found}, the plan is unchanged. Read the plan again")
         text = text.replace(old, new)
     write_plan(text)
 
@@ -379,18 +381,18 @@ def open_page(book, page, start=None, stop=None):
     if chrome is not None:
         subprocess.Popen([str(chrome), url])
     elif not webbrowser.open(url):
-        raise KBError(f"браузер не найден. Открой адрес вручную: {url}")
+        raise KBError(f"no browser found. Open the address yourself: {url}")
     return entry["title"], url, notes
 
 
 def command_search(args):
     hits = search(args.query, args.level, args.book, args.lang, args.k)
     for number, hit in enumerate(hits, start=1):
-        printed = f", печатная {hit['label']}" if hit["label"] else ""
+        printed = f", printed {hit['label']}" if hit["label"] else ""
         print(
-            f"{number}. {hit['book']} | уровень {hit['level']} | {hit['title']}\n"
-            f"   раздел: {hit['chapter'] or 'нет в оглавлении'}\n"
-            f"   PDF с. {hit['page']}{printed} | близость {hit['score']:.2f}\n"
+            f"{number}. {hit['book']} | level {hit['level']} | {hit['title']}\n"
+            f"   section: {hit['chapter'] or 'not in the table of contents'}\n"
+            f"   PDF p. {hit['page']}{printed} | similarity {hit['score']:.2f}\n"
             f"   {hit['text'][:args.chars]}\n"
         )
 
@@ -398,20 +400,20 @@ def command_search(args):
 def command_toc(args):
     entries = toc(args.book, args.depth)
     if not entries:
-        print("в файле нет оглавления; ищи разделы через search")
+        print("the file has no table of contents; find sections with search")
     for item in entries:
-        print(f"{'  ' * (item['level'] - 1)}{item['title']} — PDF с. {item['page']}")
+        print(f"{'  ' * (item['level'] - 1)}{item['title']} - PDF p. {item['page']}")
 
 
 def command_pages(args):
     for item in pages(args.book, *parse_range(args.range)):
-        print(f"--- PDF с. {item['page']} ---")
+        print(f"--- PDF p. {item['page']} ---")
         print(item["text"])
 
 
 def command_open(args):
     title, url, notes = open_page(args.book, args.page, args.start, args.stop)
-    print(f"открыто: {title}, PDF с. {args.page}")
+    print(f"opened: {title}, PDF p. {args.page}")
     print(url)
     for note in notes:
         print(note)
@@ -450,12 +452,12 @@ def command_scan(args):
     files = sorted(p for p in BOOKS.iterdir() if p.suffix.lower() in BOOK_SUFFIXES)
     missing = [p for p in files if not any(e["match"] in normalize(p.name) for e in catalog)]
     if not missing:
-        print(f"все книги из books/ уже в каталоге ({len(catalog)})")
+        print(f"all books in books/ are already in the catalog ({len(catalog)})")
         return
     if not args.add:
         for path in missing:
             print(path.name)
-        print(f"\nне в каталоге: {len(missing)}. Добавить заготовки: scan --add")
+        print(f"\nnot in the catalog: {len(missing)}. Add draft entries: scan --add")
         return
     taken = {e["id"] for e in catalog}
     for path in missing:
@@ -473,13 +475,13 @@ def command_scan(args):
         })
         print(f"+ {book_id}")
     save_catalog(catalog)
-    print(f"\nдобавлено: {len(missing)}. Уточни title, level, lang, code и topics, затем запусти build_index.py")
+    print(f"\nadded: {len(missing)}. Fill in title, level, lang, code and topics, then run build_index.py")
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="База знаний по книгам")
+    parser = argparse.ArgumentParser(description="Knowledge base over the books")
     commands = parser.add_subparsers(dest="command", required=True)
 
     search = commands.add_parser("search")

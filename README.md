@@ -80,15 +80,26 @@ Copy your PDF and EPUB files into `knowledge-base/books/`. Books are not include
 uv sync --project knowledge-base
 ```
 
-**4. Add the books to the catalog**
+**4. Let Claude set up the rest**
+
+Open the project folder in your IDE terminal, run `claude` and say:
+
+> Set up the tutor
+
+Claude adds the books to the catalog, fills in each book's title, level and topics from its table of contents, asks which books to keep for now, builds the search index and checks that search works. It explains each step and how long it takes. The first indexing downloads the embedding model (about 2 GB). If Claude asks you to reconnect the `metatutor` server, type `/mcp` and reconnect it.
+
+<details>
+<summary>Manual setup, if you prefer to run the commands yourself</summary>
+
+Add the books to the catalog:
 
 ```bash
 uv run --project knowledge-base python knowledge-base/kb.py scan --add
 ```
 
-This creates `knowledge-base/catalog.json` with a draft entry for each book. Then fill in `title`, `level`, `lang`, `code` and `topics` for each one. The easiest way is to ask Claude: *"Fill in the catalog for my books: look at each table of contents and set the level and topics."* You do not have to index everything. Keep only the books you need right now; `catalog.example.json` shows what finished entries look like.
+This creates `knowledge-base/catalog.json` with a draft entry for each book. Fill in `title`, `level`, `lang`, `code` and `topics` for each one, and keep only the books you need right now. `catalog.example.json` shows what finished entries look like.
 
-**5. Build the index**
+Build the index:
 
 ```bash
 uv run --project knowledge-base python knowledge-base/build_index.py
@@ -96,9 +107,11 @@ uv run --project knowledge-base python knowledge-base/build_index.py
 
 The first run downloads the embedding model (about 2 GB). Books already in the index are skipped, so later runs only process new entries.
 
-**6. Start studying**
+</details>
 
-Open the project folder in your IDE terminal, run `claude`, and say what you want and by when, for example:
+**5. Start studying**
+
+In the same session, say what you want and by when, for example:
 
 > I have an interview for a Computer Vision Engineer role in two weeks. Here is the job posting and my resume. Let's prepare.
 

@@ -93,7 +93,7 @@ def main():
 
     catalog = load_catalog()
     if not catalog:
-        sys.exit("catalog.json пуст или отсутствует: положи книги в books/ и запусти kb.py scan --add")
+        sys.exit("catalog.json is empty or missing: put the books in books/ and run kb.py scan --add")
 
     client = chromadb.PersistentClient(path=str(INDEX))
     collection = client.get_or_create_collection("books")
@@ -103,14 +103,14 @@ def main():
         book = entry["id"]
         already = collection.get(where={"book": book}, limit=1)["ids"]
         if already and book not in rebuild:
-            print(f"{book}: уже в индексе, пропуск")
+            print(f"{book}: already indexed, skipped")
             continue
         if already:
             collection.delete(where={"book": book})
 
         path = ensure_pdf(entry)
         if path is None:
-            print(f"{book}: ФАЙЛ НЕ НАЙДЕН по подстроке '{entry['match']}' в {BOOKS}")
+            print(f"{book}: FILE NOT FOUND by substring '{entry['match']}' in {BOOKS}")
             continue
 
         doc = pymupdf.open(path)
@@ -134,7 +134,7 @@ def main():
                     "chapter": chapters[number - 1],
                 })
         if not texts:
-            print(f"{book}: в файле нет текстового слоя (скан), пропуск")
+            print(f"{book}: no text layer (scanned), skipped")
             continue
 
         vectors = model.encode(
@@ -148,9 +148,9 @@ def main():
                 metadatas=metas[start:end],
                 embeddings=vectors[start:end].tolist(),
             )
-        print(f"{book}: страниц {doc.page_count}, кусков {len(ids)}")
+        print(f"{book}: {doc.page_count} pages, {len(ids)} chunks")
 
-    print(f"всего кусков в индексе: {collection.count()}")
+    print(f"chunks in the index: {collection.count()}")
 
 
 if __name__ == "__main__":

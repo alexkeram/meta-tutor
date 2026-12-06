@@ -1,27 +1,27 @@
-# Книги и всё, что из них построено, у каждого свои
+# Books and everything built from them are per user
 knowledge-base/books/*
 !knowledge-base/books/.gitkeep
 knowledge-base/converted/
 knowledge-base/index/
 knowledge-base/catalog.json
 
-# Окружение Python
+# Python environment
 .venv/
 __pycache__/
 *.pyc
 
-# Личный прогресс обучения
+# Personal learning progress
 learning-plan.md
 learning-plan.md.bak
 day_*/
 
-# Скриншоты и материалы для постов
+# Screenshots and material for posts
 scrins/
 
-# Локальные настройки Claude Code
+# Local Claude Code settings
 .claude/settings.local.json
 
-# Системное
+# OS and IDE files
 .DS_Store
 Thumbs.db
 .idea/

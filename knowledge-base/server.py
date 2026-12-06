@@ -29,8 +29,10 @@ server = MCPServer(
         "Assign pages only after reading them with `pages` in this session. "
         "The learning plan is shared between the IDE and the chat: read and change it "
         "only with get_plan, update_plan and write_plan. When the user starts or continues "
-        "a study session, even with one word like 'продолжаем', call get_plan first. "
-        "Before giving code for a file in day_NN/, read the user's version with read_code."
+        "a study session, even with one word like 'continue' in any language, call get_plan first. "
+        "Before giving code for a file in day_NN/, read the user's version with read_code. "
+        "Talk to the user only in the language they started in or asked for, including short "
+        "notes between tool calls; books may be in any language and search works across languages."
     ),
 )
 model_lock = threading.Lock()  # tools run in worker threads; load the model only once
@@ -85,7 +87,7 @@ def pages(book: str, range: str) -> list[dict]:
     with kb_errors():
         first, last = kb.parse_range(range)
         if last - first + 1 > MAX_PAGES:
-            raise ToolError(f"не больше {MAX_PAGES} страниц за вызов, запрошено {last - first + 1}")
+            raise ToolError(f"at most {MAX_PAGES} pages per call, requested {last - first + 1}")
         return kb.pages(book, first, last)
 
 
@@ -99,7 +101,7 @@ def open_page(book: str, page: int, start: str | None = None, stop: str | None =
     """
     with kb_errors():
         title, url, notes = kb.open_page(book, page, start, stop)
-    return "\n".join([f"открыто: {title}, PDF с. {page}", url, *notes])
+    return "\n".join([f"opened: {title}, PDF p. {page}", url, *notes])
 
 
 @server.tool()
@@ -136,7 +138,7 @@ def update_plan(edits: list[PlanEdit]) -> str:
     """
     with kb_errors(), plan_lock:
         kb.edit_plan([(edit["old"], edit["new"]) for edit in edits])
-    return f"план обновлён: правок {len(edits)}"
+    return f"plan updated: {len(edits)} edits"
 
 
 @server.tool()
@@ -147,7 +149,7 @@ def write_plan(content: str) -> str:
     """
     with kb_errors(), plan_lock:
         kb.write_plan(content)
-    return f"план записан: {kb.PLAN}"
+    return f"plan written: {kb.PLAN}"
 
 
 if __name__ == "__main__":

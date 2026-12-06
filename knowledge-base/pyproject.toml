@@ -1,7 +1,7 @@
 [project]
 name = "knowledge-base"
 version = "0.1.0"
-description = "Локальная база знаний по книгам: каталог, векторный индекс, поиск"
+description = "Local knowledge base over books: catalog, vector index, search"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "pymupdf",
