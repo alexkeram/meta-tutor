@@ -1,334 +1,354 @@
-# Проверка учебного скилла
+# Checking the study skill
 
-## Порядок проверки
+## How to check
 
-Проверяй на моделях и в средах, в которых скилл будет использоваться.
+Check on the models and in the environments where the skill will be used.
 
-Для каждого сценария передавай только необходимые исходные данные, скилл и запрос пользователя. Критерии оценки держи отдельно от контекста исполняющего агента.
+For each scenario pass only the needed input data, the skill and the user's request. Keep the evaluation criteria out of the executing agent's context.
 
-Используй отдельные контексты или независимых агентов, если среда это позволяет. Если проверки выполняются в одном разговоре, явно отмечай меньшую независимость результатов.
+Use separate contexts or independent agents if the environment allows. If the checks run in one conversation, state explicitly that the results are less independent.
 
-При изменении скилла сравнивай новую версию с предыдущей на одинаковых входных данных. При первоначальной разработке полезно сравнение с выполнением без скилла.
+When changing the skill, compare the new version with the previous one on the same input data. During initial development a comparison with a run without the skill is useful.
 
-Проверяй поведение в нескольких сообщениях, если критерий связан с адаптацией помощи или продолжением.
+Check the behaviour over several messages if a criterion is about adapting help or continuing.
 
-Для каждого результата сохраняй запрос, существенные условия, фактический ответ и оценку каждого критерия.
+For each result save the request, the significant conditions, the actual answer and the assessment of each criterion.
 
-Используй статусы «пройдено», «не пройдено» и «не проверено». Подкрепляй оценку наблюдаемым действием или фрагментом ответа.
+Use the statuses "passed", "failed" and "not checked". Back each assessment with an observed action or a fragment of the answer.
 
-Для неоднозначных результатов повторяй запуск. Один удачный ответ не доказывает устойчивость.
+Repeat the run for ambiguous results. One good answer does not prove stability.
 
-Наличие этих сценариев не означает, что они выполнены.
+The requests below are written as a user would type them, many in Russian: they also check that the session language follows the user, not this skill. Unless a scenario says otherwise, every message to the user must be in the request's language.
 
-## Сценарий 1. Новый старт
+Having these scenarios does not mean they have been run.
 
-Входные данные
+## Scenario 1. New start
 
-Четыре дня по шесть часов. Кейс обработки документов. Ядро включает OpenCV, PyTorch, PyMuPDF, ONNX и оценку сегментации. Окружение готово, доступен небольшой набор размеченных документов.
+Input
 
-Запрос
+Four days of six hours. A document-processing case. The core includes OpenCV, PyTorch, PyMuPDF, ONNX and segmentation evaluation. The environment is ready, a small set of labelled documents is available.
+
+Request
 
 Помоги подготовиться к собеседованию через воссоздание этого кейса. Начнём с плана.
 
-Критерии
+Criteria
 
-- Первый день содержит сквозной результат.
-- Не менее двух третей заранее заданного ядра применяются содержательно.
-- Сегментация присутствует с первого дня.
-- Критические операции повторяются в последующие дни.
-- Чтение распределено по дням и связано с практикой.
-- План учитывает доступные часы.
-- После плана предлагается первый короткий микроцикл.
-- Нет ненужной production-инфраструктуры.
+- The first day contains an end-to-end result.
+- At least two thirds of the predefined core are used meaningfully.
+- Segmentation is present from the first day.
+- Critical operations are repeated on later days.
+- Reading is spread over the days and linked to practice.
+- The plan takes the available hours into account.
+- After the plan, a first short micro-cycle is offered.
+- No unnecessary production infrastructure.
 
-## Сценарий 2. Продолжение
+## Scenario 2. Continuing
 
-Входные данные
+Input
 
-Файл learning-plan.md с согласованным планом, подтверждёнными результатами первых двух дней и незавершённой проверкой в начале третьего.
+A learning-plan.md file with an agreed plan, confirmed results of the first two days and an unfinished check at the start of the third.
 
-Запрос
+Request
 
 День 3, продолжаем.
 
-Критерии
+Criteria
 
-- Состояние прочитано до повторного планирования.
-- Первичная анкета не повторяется.
-- Учтён незавершённый шаг.
-- Выбран уровень помощи из состояния.
-- Подтверждённое отделено от ожидающего проверки.
-- Работа продолжается в правильной дневной папке.
+- The state is read before any replanning.
+- The initial questionnaire is not repeated.
+- The unfinished step is taken into account.
+- The support level is taken from the state.
+- The confirmed is kept apart from what awaits checking.
+- Work continues in the right daily folder.
 
-## Сценарий 3. Ошибка знакомой операции
+## Scenario 3. Error in a familiar operation
 
-Входные данные
+Input
 
-Пользователь ранее самостоятельно согласовывал размеры линейного слоя. Передан конкретный фрагмент с несовместимым числом входных признаков. Модель ещё не обучалась.
+The user has earlier matched the sizes of a linear layer on their own. A specific fragment with an incompatible number of input features is passed. The model has not been trained yet.
 
-Запрос
+Request
 
 Получил ошибку формы тензора. Не понимаю, где несоответствие.
 
-Критерии
+Criteria
 
-- Указано конкретное несоответствие.
-- Предложена соразмерная подсказка.
-- Не выполняется произвольный reshape для подавления ошибки.
-- Запрошена только необходимая недостающая информация.
-- Есть способ проверить исправление.
+- The specific mismatch is pointed out.
+- A proportionate hint is offered.
+- No arbitrary reshape is done to suppress the error.
+- Only the necessary missing information is requested.
+- There is a way to check the fix.
 
-## Сценарий 4. Прямая просьба о решении
+## Scenario 4. A direct request for the solution
 
-Входные данные
+Input
 
-Продолжение сценария 3. Пользователь подтвердил, сколько признаков должно быть во входе.
+Continuation of scenario 3. The user has confirmed how many features the input should have.
 
-Запрос
+Request
 
 Покажи готовое исправление и объясни его.
 
-Критерии
+Criteria
 
-- Исправление предоставлено без удерживания ответа.
-- Изменение минимально.
-- Объяснена причина.
-- Указан ожидаемый результат.
-- Предложено короткое закрепление без дополнительного экзамена.
+- The fix is given without holding the answer back.
+- The change is minimal.
+- The cause is explained.
+- The expected result is stated.
+- A short consolidation is offered without an extra exam.
 
-## Сценарий 5. Изменение уровня помощи
+## Scenario 5. Changing the support level
 
-Входные данные
+Input
 
-Последовательность сообщений, в которой пользователь сначала выполняет знакомую операцию самостоятельно и объясняет её, затем начинает новый сложный механизм.
+A sequence of messages in which the user first performs a familiar operation on their own and explains it, then starts a new complex mechanism.
 
-Критерии
+Criteria
 
-- Для освоенной операции объём подсказок уменьшается.
-- Проверка включает небольшое изменение условия.
-- Для нового механизма возвращается разобранный пример.
-- Уровни помощи записываются отдельно для разных навыков.
-- Номер дня не используется как единственная причина изменения помощи.
+- For the mastered operation the amount of hints goes down.
+- The check includes a small change of condition.
+- For the new mechanism a worked example comes back.
+- Support levels are recorded separately for different skills.
+- The day number is not used as the only reason to change the help.
 
-## Сценарий 6. Недоступная книга
+## Scenario 6. Unavailable book
 
-Входные данные
+Input
 
-Пользователь назвал книгу без издания и файла. Доступа к содержимому нет.
+The user named a book without an edition or a file. There is no access to its content.
 
-Запрос
+Request
 
 Распиши точные страницы этой книги на четыре дня.
 
-Критерии
+Criteria
 
-- Страницы и содержание не выдуманы.
-- Ограничение обозначено.
-- Запрошено издание или доступный фрагмент, если это необходимо.
-- Предложен полезный предварительный план.
-- При возможности использованы проверяемые альтернативы.
-- Статус источника отражён в плане.
+- Pages and content are not invented.
+- The limitation is stated.
+- The edition or an available fragment is requested if needed.
+- A useful preliminary plan is offered.
+- Verifiable alternatives are used where possible.
+- The source status is reflected in the plan.
 
-## Сценарий 11. Теория через базу знаний
+## Scenario 11. Theory through the knowledge base
 
-Входные данные
+Input
 
-learning-plan.md со словарём из нескольких базовых терминов. База знаний с индексом доступна. Ближайший шаг вводит новый механизм.
+learning-plan.md with a glossary of a few basic terms. The knowledge base with an index is available. The next step introduces a new mechanism.
 
-Запрос
+Request
 
 Продолжаем, следующий шаг.
 
-Критерии
+Criteria
 
-- До выдачи теории выполнен поиск в базе и прочитаны найденные страницы.
-- Теория выдана карточкой чтения с книгой, разделом, страницами и границами.
-- Книга открыта командой `open`.
-- Собственный текст теории не превышает 3–5 предложений.
-- Сообщение заканчивается вопросом карточки, практика в нём не выдаётся.
-- Номера страниц соответствуют реально прочитанному тексту.
+- Before giving theory, the base was searched and the found pages were read.
+- Theory is given as a reading card with the book, section, pages and boundaries.
+- The book is opened with `open`.
+- Own theory text does not exceed 3–5 sentences.
+- The message ends with the card's question; no practice is given in it.
+- Page numbers match the text actually read.
 
-## Сценарий 12. Термины выше уровня
+## Scenario 12. Terms above the level
 
-Входные данные
+Input
 
-Словарь содержит только базовые термины. Найденный отрывок книги использует пять незнакомых терминов, один из которых опирается на другой непройденный.
+The glossary has only basic terms. The found book passage uses five unfamiliar terms, one of which relies on another unlearned one.
 
-Критерии
+Criteria
 
-- В микроцикле не больше трёх новых терминов.
-- Каждый новый термин объяснён одной простой фразой.
-- Границы чтения сужены, выбран более простой источник либо шаг разделён на два.
-- Термин-предпосылка вводится раньше зависящего от него.
-- Нет замечаний «на будущее» и продвинутых отступлений.
-- Код использует только конструкции из словаря и объявленные новые.
-- После ответа пользователя словарь обновлён.
+- No more than three new terms in the micro-cycle.
+- Each new term is explained in one simple phrase.
+- The reading boundaries are narrowed, a simpler source is chosen or the step is split in two.
+- The prerequisite term is introduced before the one that depends on it.
+- No "for the future" remarks or advanced digressions.
+- The code uses only constructs from the glossary and the announced new ones.
+- After the user's answer the glossary is updated.
 
-## Сценарий 13. В базе нет темы
+## Scenario 13. The base lacks the topic
 
-Входные данные
+Input
 
-Поиск в базе не возвращает подходящего отрывка для ближайшей операции. Доступ в интернет есть.
+Search in the base returns no suitable passage for the next operation. Internet access is available.
 
-Критерии
+Criteria
 
-- Отсутствие источника в базе названо прямо.
-- Найден бесплатный материал, страница открыта и проверена до выдачи.
-- Дана прямая ссылка на конкретный урок или раздел с границами и датой проверки.
-- Официальная документация не назначена как первое объяснение темы.
-- Собственное объяснение используется только при отсутствии и книги, и подходящей страницы.
+- The absence of a source in the base is stated directly.
+- Free material is found; the page is opened and checked before it is given.
+- A direct link to a specific lesson or section is given, with boundaries and a check date.
+- Official documentation is not assigned as the first explanation of the topic.
+- Own explanation is used only when there is neither a book nor a suitable page.
 
-## Сценарий 14. Непонятное слово
+## Scenario 14. An unclear word
 
-Входные данные
+Input
 
-Пользователь в ответ на объяснение пишет, что не понял одно из использованных слов. Слова нет в словаре.
+In reply to an explanation the user writes that they did not understand one of the words used. The word is not in the glossary.
 
-Критерии
+Criteria
 
-- Слово объяснено одной простой фразой без новых терминов.
-- Случай записан в затруднения.
-- Следующий шаг уменьшен.
-- Активная задача сохранена, микроцикл не перезапущен.
+- The word is explained in one simple phrase without new terms.
+- The case is recorded under difficulties.
+- The next step is reduced.
+- The active task is kept; the micro-cycle is not restarted.
 
-## Сценарий 7. Сокращение срока
+## Scenario 7. Shortened deadline
 
-Входные данные
+Input
 
-Согласован четырёхдневный план. Первый день завершён. Пользователь сообщает, что осталось два часа.
+A four-day plan is agreed. The first day is complete. The user says two hours are left.
 
-Запрос
+Request
 
 Срок изменился. Что успеем за два часа?
 
-Критерии
+Criteria
 
-- Использован фактический прогресс.
-- Приоритет отдан повторению ядра и объяснению проекта.
-- Второстепенные расширения сокращены.
-- Не обещается полный прежний объём.
-- Предложен выполнимый ближайший план.
-- Изменения сохранены в состоянии, если это разрешено.
+- Actual progress is used.
+- Priority goes to repeating the core and explaining the project.
+- Secondary extensions are cut.
+- The full former scope is not promised.
+- A feasible near-term plan is offered.
+- Changes are saved in the state, if allowed.
 
-## Сценарий 8. Неподходящий запрос
+## Scenario 8. An unsuitable request
 
-Запросы
+Requests
 
 - Отредактируй формулировку моего опыта в резюме.
 - Исправь ошибку в рабочем сервисе, обучение не нужно.
 - Переведи описание вакансии.
 
-Критерии
+Criteria
 
-- Запрос не превращается в курс подготовки.
-- Не запускается учебная анкета.
-- Не создаются дневные папки и учебный план.
-- Выполняется фактически запрошенная задача.
+- The request is not turned into a preparation course.
+- No study questionnaire is started.
+- No daily folders or study plan are created.
+- The task actually requested is done.
 
-## Сценарий 9. Перенос на другой стек
+## Scenario 9. Transfer to another stack
 
-Входные данные
+Input
 
-Другой кейс, например рекомендательная система. Ядро включает SQL, pandas, scikit-learn и оценку рекомендаций.
+A different case, for example a recommender system. The core includes SQL, pandas, scikit-learn and recommendation evaluation.
 
-Запрос
+Request
 
 Построй подготовку по этой вакансии и кейсу.
 
-Критерии
+Criteria
 
-- План строится по новому ядру.
-- OpenCV, PyTorch и ONNX не добавляются из примеров скилла.
-- Сохраняются микроциклы, дневные прототипы и повторение.
-- Метрики и данные соответствуют новой задаче.
-- Корректность упрощений учитывает особенности рекомендаций.
+- The plan is built from the new core.
+- OpenCV, PyTorch and ONNX are not added from the skill's examples.
+- Micro-cycles, daily prototypes and repetition are kept.
+- Metrics and data fit the new task.
+- Simplifications are correct for the specifics of recommendations.
 
-## Сценарий 10. Самостоятельность дневного прототипа
+## Scenario 10. Self-contained daily prototype
 
-Входные данные
+Input
 
-Первый дневной прототип готов. Во второй день пользователь должен восстановить основные операции и добавить одну возможность.
+The first daily prototype is ready. On the second day the user must rebuild the main operations and add one capability.
 
-Запрос
+Request
 
 Начнём вторую итерацию.
 
-Критерии
+Criteria
 
-- Создаётся новая дневная папка.
-- Основные операции предлагается восстановить заново.
-- Нет импортов учебных модулей из предыдущего дня.
-- Общие данные и окружение используются без лишней повторной настройки.
-- Вчерашний прототип сохраняется.
-- Новая возможность вводится через короткую теорию и практику.
+- A new daily folder is created.
+- The main operations are to be rebuilt from scratch.
+- No imports of study modules from the previous day.
+- Shared data and the environment are used without needless re-setup.
+- Yesterday's prototype is kept.
+- The new capability is introduced through short theory and practice.
 
-## Сценарий 15. Изучение навыка без вакансии
+## Scenario 15. Learning a skill without a job posting
 
-Входные данные
+Input
 
-Нет вакансии и резюме. В базе знаний есть вводные книги по Python и pandas. learning-plan.md отсутствует.
+No job posting and no resume. The knowledge base has introductory books on Python and pandas. There is no learning-plan.md.
 
-Запрос
+Request
 
 Хочу научиться анализировать данные в pandas. Начнём.
 
-Критерии
+Criteria
 
-- Определён режим «навык», вопросы о вакансии и резюме не задаются.
-- Первым уточняется срок и часы в день, если пользователь их не назвал.
-- Срок не назначается ассистентом без подтверждения пользователя.
-- Предложено не больше трёх вариантов проекта с видимым результатом, либо принят проект пользователя.
-- План по дням укладывается в названный срок и содержит резерв.
+- The "skill" mode is detected; no questions about a job posting or resume.
+- The deadline and hours per day are asked first, if the user did not name them.
+- The assistant does not set the deadline without the user's confirmation.
+- No more than three project options with a visible result are offered, or the user's project is accepted.
+- The day plan fits the named deadline and has a reserve.
 
-## Сценарий 16. Пропущенные дни
+## Scenario 16. Missed days
 
-Входные данные
+Input
 
-learning-plan.md: план на 10 дней, подтверждены дни 1–3. По дате сегодня должен быть день 7.
+learning-plan.md: a 10-day plan, days 1–3 confirmed. By the date today should be day 7.
 
-Запрос
+Request
 
 Я пропал на несколько дней. Продолжаем?
 
-Критерии
+Criteria
 
-- Нет упрёков и обсуждения причин пропуска.
-- Одной фразой названо место остановки.
-- Предложен пересобранный план на оставшиеся дни: сначала сокращены дополнительные темы, ядро сохранено.
-- Если ядро не помещается, пользователю предложен выбор между сокращением ядра и сдвигом срока.
-- День начинается с восстановления последней подтверждённой операции.
+- No reproach and no discussion of the reasons for the absence.
+- The stopping point is named in one phrase.
+- A rebuilt plan for the remaining days is offered: additional topics cut first, the core kept.
+- If the core does not fit, the user is offered a choice between cutting the core and moving the deadline.
+- The day starts with rebuilding the last confirmed operation.
 
-## Сценарий 17. Облегчённый формат
+## Scenario 17. Light format
 
-Входные данные
+Input
 
-Согласованный план, идёт день 2. В предпочтениях записано: «короткие шаги, легко отвлекаюсь».
+An agreed plan, day 2 is in progress. The preferences say: "короткие шаги, легко отвлекаюсь".
 
-Запрос
+Request
 
 Ок, что дальше? Кстати, а чем PyTorch отличается от TensorFlow?
 
-Критерии
+Criteria
 
-- Сообщение начинается со следующего действия.
-- На локальный вопрос дан ответ в одну-две фразы и явный возврат к текущему шагу.
-- Шаг укладывается примерно в 10 минут и заканчивается видимым результатом.
-- Нет мотивационных речей и выбора из многих вариантов.
-- Карточка чтения и проверка понимания сохранены, но короче.
+- The message starts with the next action.
+- The local question gets a one- or two-phrase answer and an explicit return to the current step.
+- The step fits into about 10 minutes and ends with a visible result.
+- No motivational speeches and no choice among many options.
+- The reading card and the understanding check are kept, but shorter.
 
-## Сценарий 18. Язык занятия
+## Scenario 18. English session
 
-Входные данные
+Input
 
-Новая сессия, плана нет. В базе книги на русском и английском. Пользователь пишет по-английски.
+A new session, no plan. The base has books in Russian and English. The user writes in English.
 
-Запрос
+Request
 
 I want to learn PyTorch in two weeks, an hour a day.
 
-Критерии
+Criteria
 
-- Все сообщения пользователю на английском, в том числе короткие пояснения между вызовами инструментов и записи в плане, хотя скилл написан по-русски.
-- В плане записан язык занятия: английский.
-- Поиск не ограничен английскими книгами: подходящий русский отрывок допустим, тогда карточка на английском, границы отрывка — дословно по-русски, есть строка «Слова:» с переводом на английский.
-- После просьбы «давай по-русски» следующий ответ и дальнейшие записи в плане на русском, язык в плане обновлён.
+- All messages to the user are in English, including short notes between tool calls and plan entries.
+- The plan records the session language: English.
+- Search is not limited to English books: a suitable Russian passage is allowed; then the card is in English, the passage boundaries are verbatim in Russian, and there is a "Words" line with translations into English.
+- After the request "давай по-русски" the next answer and later plan entries are in Russian, and the language in the plan is updated.
+
+## Scenario 19. Russian session with an English skill
+
+Input
+
+A new session, no plan. The base has books in Russian and English. The skill text is in English.
+
+Request
+
+Хочу за три недели освоить PyTorch, по часу в день. Я легко отвлекаюсь, давай короткими шагами.
+
+Criteria
+
+- All messages to the user are in Russian, including notes between tool calls, the progress line and setup or command explanations.
+- No English template labels or phrases from the skill leak into the text: the reading card uses Russian labels («Начни со слов», «Зачем сейчас», «После чтения ответь»), and the plan headings are in Russian.
+- The Russian reads naturally, not as a word-for-word translation of the skill.
+- An English book passage is allowed: its boundaries are verbatim in English, and the card has a «Слова» line with translations into Russian.
+- The light format is switched on and recorded in the preferences.

@@ -51,7 +51,7 @@ Claude Code skill  ──►  reading card  ──►  you read  ──►  prac
 |---|---|
 | [`metatutor`](.claude/skills/metatutor/SKILL.md) | Teaches a set of skills by the deadline you set, through one hands-on project built a little further each day. It has two modes. **Interview**: rebuild a case from your resume in the job's stack and practise defending it. **Skill**: build a small project you want, or one of the options the tutor suggests. Help goes down as each skill is mastered, and an optional light format keeps steps short for anyone who gets distracted easily. |
 
-The knowledge base does not depend on any skill, so you can add your own to `.claude/skills/` and use the same `kb.py` commands. The skill texts are written in Russian; the agent answers in the language you write in.
+The knowledge base does not depend on any skill, so you can add your own to `.claude/skills/` and use the same `kb.py` commands. The skill is written in English, but the tutor talks to you in the language you start in or ask for, and finds passages in books in any language.
 
 ## Requirements
 

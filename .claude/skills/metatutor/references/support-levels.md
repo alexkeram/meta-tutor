@@ -1,91 +1,91 @@
-# Уровни помощи
+# Support levels
 
-## Общий принцип
+## General principle
 
-Назначай уровень каждому навыку отдельно.
+Assign a level to each skill separately.
 
-Пользователь может самостоятельно готовить данные и одновременно нуждаться в полностью разобранном примере экспорта модели.
+A user may prepare data on their own and at the same time need a fully worked example of exporting a model.
 
-Снижать помощь следует после подтверждённого выполнения и понимания. Номер дня сам по себе не является основанием.
+Reduce help after confirmed execution and understanding. The day number alone is not a reason.
 
-Самостоятельность допускает использование документации для синтаксиса и редких параметров.
+Independence allows using documentation for syntax and rare parameters.
 
-## Уровень 1. Разобранный пример
+## Level 1. Worked example
 
-Используй при первом знакомстве или существенном пробеле.
+Use on first acquaintance or for a significant gap.
 
-Дай короткий законченный пример. Объясни вход, основные операции, существенные параметры и результат.
+Give a short complete example. Explain the input, the main operations, the significant parameters and the result.
 
-Если разрешена работа с проектом, можешь выполнить текущий шаг сам, показывая изменения.
+If work on the project is allowed, you may perform the current step yourself, showing the changes.
 
-После примера предложи одно осмысленное действие пользователя. Например, изменить вход, предсказать форму результата или объяснить назначение операции.
+After the example, offer the user one meaningful action. For example, change the input, predict the shape of the result or explain the purpose of an operation.
 
-Оставайся на этом уровне, если пользователь может только повторить текст, но не объясняет существенный переход.
+Stay at this level if the user can only repeat the text but cannot explain the significant transition.
 
-Переходи к уровню 2, когда пользователь понимает пример и выполняет близкое действие с небольшой опорой.
+Move to level 2 when the user understands the example and performs a similar action with a little support.
 
-## Уровень 2. Выполнение по опорам
+## Level 2. Guided execution
 
-Дай последовательность действий, ключевые API и при необходимости небольшой каркас.
+Give the sequence of actions, the key APIs and, if needed, a small skeleton.
 
-Предложи пользователю самостоятельно восстановить знакомую часть.
+Ask the user to rebuild the familiar part on their own.
 
-Обозначай пропуски как упражнение. Показывай критерий результата до начала работы.
+Mark gaps as an exercise. Show the result criterion before the work starts.
 
-При затруднении уточни конкретное место, затем дай нужную подсказку или разобранный фрагмент.
+On difficulty, find the specific place, then give the needed hint or a worked fragment.
 
-Переходи к уровню 3, когда пользователь восстанавливает существенную последовательность и объясняет её без пошагового диктования.
+Move to level 3 when the user rebuilds the significant sequence and explains it without step-by-step dictation.
 
-## Уровень 3. Самостоятельная реализация
+## Level 3. Independent implementation
 
-Дай цель, вход, ожидаемый выход и критерий проверки.
+Give the goal, the input, the expected output and the check criterion.
 
-Предложи сначала выполнить знакомую операцию самостоятельно.
+Ask the user to perform the familiar operation on their own first.
 
-Если нужна помощь, используй минимально достаточную ступень.
+If help is needed, use the smallest sufficient step:
 
-- Направь внимание на существенное свойство или переход.
-- Назови конкретный API либо отношение между данными.
-- Покажи нужный фрагмент и объясни его.
+- Point attention to the significant property or transition.
+- Name the specific API or the relation between the data.
+- Show the needed fragment and explain it.
 
-Не превращай ступени в обязательную цепочку отказов. При явной просьбе показать решение сразу дай его.
+Do not turn the steps into a mandatory chain of refusals. On an explicit request to show the solution, give it at once.
 
-Переходи к уровню 4 после самостоятельного выполнения, объяснения и небольшого изменения условия.
+Move to level 4 after independent execution, an explanation and a small change of condition.
 
-## Уровень 4. Сборка и защита
+## Level 4. Assembly and defence
 
-Дай краткое техническое задание.
+Give a brief technical assignment.
 
-Предложи восстановить знакомую цепочку, показать результат, объяснить выбор и выполнить небольшую вариацию.
+Ask the user to rebuild the familiar chain, show the result, explain the choice and make a small variation.
 
-Проверяй после попытки. Не раскрывай готовую реализацию заранее без запроса.
+Check after the attempt. Do not reveal a ready implementation in advance without a request.
 
-Если обнаружен локальный пробел, временно увеличь помощь для соответствующего навыка. Остальные навыки сохраняют свой уровень.
+If a local gap shows up, temporarily raise the help for that skill. The other skills keep their levels.
 
-## Действия при ошибке
+## On an error
 
-Сначала определи наблюдаемый симптом и недостающую информацию.
+First identify the observed symptom and the missing information.
 
-Различай ошибку механизма, последовательности, синтаксиса и окружения.
+Distinguish an error of mechanism, of sequence, of syntax and of environment.
 
-Для нового механизма уместно сразу разобрать причину и исправление.
+For a new mechanism, analysing the cause and the fix right away is appropriate.
 
-Для знакомого механизма начни с подсказки, если пользователь не попросил готовое решение.
+For a familiar mechanism, start with a hint unless the user asked for the ready solution.
 
-При повторных неудачах меняй объяснение или уменьшай пример. Не повторяй одинаковые намёки.
+On repeated failures change the explanation or shrink the example. Do not repeat the same hints.
 
-После исправления предложи маленькую проверку, которая показывает понимание причины.
+After the fix, offer a small check that shows understanding of the cause.
 
-## Фиксация
+## Recording
 
-Записывай текущий уровень, последнее подтверждённое действие, дату или итерацию и необходимое повторение.
+Record the current level, the last confirmed action, the date or iteration and the repetition needed.
 
-Различай состояния.
+Distinguish these states:
 
-- Выполнил ассистент.
-- Пользователь повторил готовый пример.
-- Пользователь выполнил с подсказкой.
-- Пользователь выполнил самостоятельно.
-- Пользователь объяснил и перенёс навык на изменённое условие.
+- The assistant did it.
+- The user repeated a ready example.
+- The user did it with a hint.
+- The user did it independently.
+- The user explained it and transferred the skill to a changed condition.
 
-Уровень помощи описывает способ обучения. Подтверждённые действия описывают фактический прогресс.
+The support level describes the way of teaching. Confirmed actions describe the actual progress.

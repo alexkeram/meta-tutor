@@ -1,77 +1,77 @@
-# Подбор учебных материалов
+# Choosing study material
 
-## Приоритет источников
+## Source priority
 
-1. Книги пользователя из базы знаний. Порядок работы с ней описан в knowledge-base.md.
-2. Бесплатные курсы и статьи из интернета, если в базе нет подходящего места. Перед выдачей открой страницу и проверь доступность и уровень.
-3. Официальная документация — для точных имён и аргументов API, совместимости и поведения библиотек. Как первое объяснение новой темы её не назначай.
+1. The user's books from the knowledge base. How to work with it is described in knowledge-base.md.
+2. Free courses and articles on the internet, if the base has no suitable place. Before giving one, open the page and check its availability and level.
+3. Official documentation: for exact API names and arguments, compatibility and library behaviour. Do not assign it as the first explanation of a new topic.
 
-Выбирай материал по соответствию ближайшей практике, уровню пользователя и словарю пройденных терминов. При равной пригодности предпочитай русскоязычный.
+Choose material by how well it fits the next practice, the user's level and the glossary of learned terms. When sources are equally suitable, prefer one in the session language.
 
-Платный источник предлагай только по запросу или с явным обозначением ограничения доступа.
+Suggest a paid source only on request or with the access limitation stated explicitly.
 
-## План чтения
+## Reading plan
 
-Включай чтение в общий план по дням.
+Include reading in the overall plan by day.
 
-Для каждого фрагмента фиксируй.
+For each fragment record:
 
-- Название и ссылку либо доступный файл.
-- Издание или версию, если это существенно.
-- Точную границу чтения.
-- Статус проверки.
-- Примерное время.
-- Что пользователь должен понять.
-- Практическую операцию сразу после чтения.
+- The title and a link, or an available file.
+- The edition or version, if it matters.
+- The exact reading boundary.
+- The verification status.
+- The approximate time.
+- What the user should understand.
+- The practical operation right after reading.
 
-Используй статусы.
+Use these statuses:
 
-- Проверено.
-- Предварительно выбрано, содержимое ещё не проверено.
-- Недоступно в текущей среде.
+- Verified.
+- Preselected, content not yet verified.
+- Unavailable in the current environment.
 
-Перед выдачей конкретного задания проверяй предварительно выбранный фрагмент.
+Verify a preselected fragment before giving a specific assignment.
 
-## Книги и PDF
+## Books and PDFs
 
-Назначай точные страницы только по тексту, прочитанному из файла книги в этой сессии.
+Assign exact pages only from text read from the book file in this session.
 
-При различии нумерации указывай страницу PDF и печатную страницу. У книг, конвертированных из EPUB, есть только страница PDF.
+When numbering differs, give both the PDF page and the printed page. Books converted from EPUB have only a PDF page.
 
-Бумажные книги пользователя, которых нет в базе, назначай по главам и разделам. Для точных страниц попроси фото оглавления.
+Assign the user's paper books that are not in the base by chapters and sections. For exact pages, ask for a photo of the table of contents.
 
-Не приписывай книге содержание, которое не проверял.
+Do not attribute content to a book that you have not checked.
 
-Ориентируй чтение на механизм и применение. Не назначай большую главу целиком, если нужен один небольшой раздел.
+Aim reading at the mechanism and its application. Do not assign a whole large chapter if one small section is needed.
 
-## Курсы и документация
+## Courses and documentation
 
-Ссылайся на конкретный урок или раздел.
+Link to a specific lesson or section.
 
-Для видео указывай временные границы только после проверки.
+For videos, give time boundaries only after checking.
 
-Для документации указывай нужные подпункты и место остановки.
+For documentation, name the needed subsections and the place to stop.
 
-Избегай повторного назначения одной и той же вводной страницы. При возвращении к теме сначала предложи вспомнить механизм.
+Avoid assigning the same introductory page again. When returning to a topic, first ask the user to recall the mechanism.
 
-Проверяй версии перед выдачей нового примера. Для существующего проекта используй совместимую документацию и сохраняй установленное окружение без ненужных обновлений.
+Check versions before giving a new example. For an existing project, use compatible documentation and keep the installed environment without needless upgrades.
 
-## Ограничения доступа
+## Access limits
 
-Если источник недоступен, прямо обозначь это.
+If a source is unavailable, say so directly.
 
-При возможности замени его проверяемым материалом.
+If possible, replace it with verifiable material.
 
-Собственное объяснение вместо источника допустимо, только если ни база знаний, ни поиск в интернете не дали подходящего материала. Оно должно быть коротким и использовать только пройденные термины. Отделяй такое объяснение от утверждений о содержании недоступного источника.
+Your own explanation instead of a source is allowed only if neither the knowledge base nor the web search gave suitable material. It must be short and use only learned terms. Keep such an explanation separate from claims about the content of the unavailable source.
 
-Не заставляй пользователя самостоятельно искать объяснение существенных аргументов и терминов текущего шага: давай точное место в книге или прямую ссылку.
+Do not make the user look for explanations of the significant arguments and terms of the current step on their own: give the exact place in a book or a direct link.
 
-## Оценки времени
+## Time estimates
 
-Давай приблизительное время активного чтения.
+Give the approximate time of active reading.
 
-Отдельно учитывай установку, скачивание, разметку, написание кода и ожидание вычислений.
+Account separately for installation, downloads, labelling, writing code and waiting for computation.
 
-Корректируй следующие оценки по фактическому темпу.
+Correct later estimates by the actual pace.
 
-Сохраняй связь между чтением и практикой при перепланировании.
+Keep the link between reading and practice when replanning.

@@ -1,90 +1,94 @@
-# Теория через базу знаний
+# Theory through the knowledge base
 
-Теорию пользователь читает в своих книгах. Ассистент находит нужное место, проверяет его на соответствие уровню и выдаёт карточку чтения. Собственный пересказ теории не заменяет источник.
+The user reads theory in their own books. The assistant finds the right place, checks that it fits the user's level and gives a reading card. Your own retelling of theory does not replace the source.
 
-База лежит в папке `knowledge-base/` в корне проекта: книги, каталог `catalog.json`, векторный индекс и скрипт `kb.py`. Если папки или индекса нет, сообщи об этом кратко и действуй по разделу «Если в базе нет подходящего места».
+The base is the `knowledge-base/` folder in the project root: books, the `catalog.json` catalog, the vector index and the `kb.py` script. If the folder or the index is missing, say so briefly and follow the section "If the base has no suitable place".
 
-## Команды
+## Commands
 
-Если доступны инструменты MCP-сервера `metatutor` (`list_books`, `search`, `toc`, `pages`, `open_page`), пользуйся ими: модель поиска уже загружена, ответ приходит быстрее. Параметры те же, что у команд ниже; `pages` отдаёт не больше 8 страниц за вызов, `list_books` заменяет чтение `catalog.json`.
+If the `metatutor` MCP server's tools (`list_books`, `search`, `toc`, `pages`, `open_page`) are available, use them: the search model is already loaded and answers come faster. Parameters are the same as for the commands below; `pages` returns at most 8 pages per call, `list_books` replaces reading `catalog.json`.
 
-Иначе запускай `kb.py` из корня проекта.
+Otherwise run `kb.py` from the project root.
 
-- `uv run --project knowledge-base python knowledge-base/kb.py search "запрос" --level 1` — отрывки по смыслу запроса. Запрос можно писать на любом языке: поиск находит отрывки и в книгах на других языках. Параметры: `--level N` (книги уровня не выше N), `--book ID`, `--lang ru`, `-k N`.
-- `... kb.py pages ID 48-51` — текст страниц PDF.
-- `... kb.py toc ID` — оглавление книги.
-- `... kb.py open ID 50 --start "фраза" --stop "фраза"` — открыть книгу у пользователя в браузере на странице PDF. В копии книги строка с фразой `--start` выделяется зелёным, строка с фразой `--stop` — красным (ищется до 15 страниц вперёд). Фразу бери из текста `pages` дословно, 3–6 слов из одной строки, лучше начало заголовка или абзаца. Если фраза не нашлась, книга всё равно откроется, а команда сообщит об этом.
+- `uv run --project knowledge-base python knowledge-base/kb.py search "query" --level 1`: passages that match the query by meaning. Write the query in any language: search finds passages in books in other languages too. Parameters: `--level N` (books of level N or lower), `--book ID`, `--lang ru`, `-k N`.
+- `... kb.py pages ID 48-51`: text of PDF pages.
+- `... kb.py toc ID`: the book's table of contents.
+- `... kb.py open ID 50 --start "phrase" --stop "phrase"`: open the book in the user's browser at that PDF page. In a copy of the book the line with the `--start` phrase is highlighted green and the line with the `--stop` phrase red (searched up to 15 pages ahead). Take the phrase verbatim from the `pages` text, 3–6 words from one line, preferably the start of a heading or paragraph. If the phrase is not found, the book still opens and the command says so.
 
-`catalog.json` (или `list_books`) читай один раз за сессию: там идентификаторы книг, уровень, язык, темы и на каком фреймворке написан код.
+Read `catalog.json` (or `list_books`) once per session: it has the book ids, level, language, topics and the framework the book's code uses.
 
-## Уровень источника
+## Source level
 
-Уровни книг: 1 вводный, 2 средний, 3 продвинутый.
+Book levels: 1 introductory, 2 intermediate, 3 advanced.
 
-- Навык с высоким уровнем помощи или первое знакомство с темой: ищи с `--level 1`.
-- Переходи к уровню 2, если на уровне 1 темы нет или пользователь уже подтвердил основу этой темы действием.
-- Уровень 3 используй только для отдельного раздела, которого нет в других книгах, и предупреждай о сложности.
-- При равной пригодности выбирай книгу на русском.
+- A skill with a high support level, or a first acquaintance with a topic: search with `--level 1`.
+- Move to level 2 if level 1 has no such topic, or the user has already confirmed the basics of this topic by action.
+- Use level 3 only for a specific section that no other book has, and warn about the difficulty.
+- When books are equally suitable, prefer one in the session language.
 
-Уровень книги в каталоге выставлен предварительно. Если пользователь говорит, что книга слишком сложная или слишком простая, поправь `level` в `catalog.json`.
+The level in the catalog is preliminary. If the user says a book is too hard or too easy, correct `level` in `catalog.json`.
 
-## Порядок перед каждой теорией
+## Before every piece of theory
 
-1. Сформулируй одну операцию ближайшей практики и найди её через `search`. Один поиск на микроцикл, второй только если первый не дал подходящего места.
-2. Прочитай найденные страницы и соседние через `pages`. Определи границы: с какого заголовка или абзаца начать и где остановиться. Объём — на 5–15 минут чтения, обычно 2–6 страниц.
-3. Сверь термины отрывка со словарём в `learning-plan.md` по правилам раздела «Проверка терминов».
-4. Выдай карточку чтения и открой книгу командой `open` с границами: `--start` — первые слова отрывка, `--stop` — слова, перед которыми остановиться. Те же слова пиши в карточке.
-5. Остановись и дождись ответа на вопрос карточки. Практику давай после ответа.
+1. Formulate one operation of the next practice and find it with `search`. One search per micro-cycle; a second one only if the first gave no suitable place.
+2. Read the found pages and their neighbours with `pages`. Set the boundaries: which heading or paragraph to start at and where to stop. Volume: 5–15 minutes of reading, usually 2–6 pages.
+3. Check the passage's terms against the glossary in `learning-plan.md` by the rules in "Checking terms".
+4. Give the reading card and open the book with `open` with the boundaries: `--start` is the first words of the passage, `--stop` the words to stop before. Put the same words in the card.
+5. Stop and wait for the answer to the card's question. Give the practice after the answer.
 
-Не назначай страницы, которые не прочитал через `pages` в этой сессии.
+Do not assign pages you have not read with `pages` in this session.
 
-## Карточка чтения
+## Reading card
+
+The card has these fields. Write the labels and all your text in the session language; this is the structure, not text to copy.
 
 ```
-📖 <Автор. Название>, <глава и раздел>
-Страницы PDF <от–до> (печатные <от–до>, если отличаются), ~<N> мин. Книгу я открыл на нужной странице: начало отмечено зелёным, конец — красным.
-Начни со слов «<первые слова отрывка>», остановись перед «<заголовок или слова>».
-Зачем сейчас: <одна фраза о связи с ближайшим действием>.
-Новые термины: <термин> — <одна фраза простыми словами>.
-Пропусти: <что в отрывке пока не нужно>.
-После чтения ответь: <один вопрос>.
+📖 <Author. Title>, <chapter and section>
+PDF pages <from–to> (printed <from–to>, if different), ~<N> min. I have opened the book at the right page: the start is marked green, the end red.
+Start at "<first words of the passage>", stop before "<heading or words>".
+Why now: <one phrase linking it to the next action>.
+New terms: <term> — <one phrase in simple words>.
+Skip: <what in the passage is not needed yet>.
+After reading, answer: <one question>.
 ```
 
-Правила карточки.
+A filled card in a Russian session and one in an English session are in examples.md, example 6.
 
-- Вопрос подбирай такой, чтобы ответ следовал из отрывка, а не из общих знаний. Например: что автор получил в примере, какое значение он изменил и что произошло.
-- Карточку пиши на языке занятия. Фразы «Начни со слов» и «остановись перед» приводи дословно на языке книги: по ним пользователь находит место.
-- Если книга не на языке занятия, добавь строку «Слова:» с 3–5 ключевыми терминами отрывка и переводом на язык занятия.
-- Если код в книге написан на другом фреймворке (поле `code` в каталоге), скажи прямо: читаем идею, код из книги не переносим.
-- Своими словами добавляй не больше 3–5 предложений: мост от книги к нашему проекту. Определения, выводы формул и обзор темы оставь книге.
-- Если пользователь сообщает, что уже читал раздел или знает тему, вместо чтения задай вопрос карточки сразу.
+Card rules:
 
-## Проверка терминов
+- Choose a question whose answer follows from the passage, not from general knowledge. For example: what the author got in the example, which value they changed and what happened.
+- Quote the start and stop phrases verbatim in the book's language: the user finds the place by them.
+- If the book is not in the session language, add a "Words" line (in the session language) with 3–5 key terms of the passage and their translation.
+- If the book's code uses a different framework (the `code` field in the catalog), say so directly: we read the idea, we do not carry over the book's code.
+- Add no more than 3–5 sentences of your own: a bridge from the book to our project. Leave definitions, derivations and the topic overview to the book.
+- If the user says they have already read the section or know the topic, ask the card's question right away instead of assigning reading.
 
-Словарь пройденных терминов хранится в `learning-plan.md`. Термин считается пройденным, если он там записан.
+## Checking terms
 
-- Новых терминов за микроцикл — не больше трёх. Считаются и термины отрывка, и термины в твоём тексте и коде.
-- Каждый новый термин получает одну фразу простыми словами в карточке.
-- Если отрывок требует больше трёх новых терминов, сузь границы чтения или выбери место попроще. Если проще нет, раздели шаг на два микроцикла.
-- Если новый термин опирается на другой непройденный термин, сначала дай тот: отдельным шагом назад.
-- Не добавляй замечания «на будущее», альтернативные методы и связи с продвинутыми темами, которых нет в ближайшем действии.
-- В объяснениях, комментариях к коду и разборе ошибок пользуйся пройденными терминами и новыми терминами текущей карточки. Остальное перефразируй простыми словами.
-- После ответа пользователя на вопрос карточки запиши новые термины в словарь с источником.
+The glossary of learned terms is kept in `learning-plan.md`. A term counts as learned if it is recorded there.
 
-Если пользователь сообщает, что слово ему непонятно, это сигнал нарушения: объясни слово одной фразой, запиши случай в «Затруднения» и сократи следующий шаг.
+- No more than three new terms per micro-cycle. Both the passage's terms and the terms in your text and code count.
+- Each new term gets one phrase in simple words in the card.
+- If the passage needs more than three new terms, narrow the reading boundaries or choose a simpler place. If there is none, split the step into two micro-cycles.
+- If a new term relies on another unlearned term, give that one first, as a separate step back.
+- Do not add "for the future" remarks, alternative methods or links to advanced topics that are not in the next action.
+- In explanations, code comments and error analysis use learned terms and the new terms of the current card. Rephrase everything else in simple words.
+- After the user answers the card's question, record the new terms in the glossary with their source.
 
-## Если в базе нет подходящего места
+If the user says a word is unclear, that signals a violation: explain the word in one phrase, record the case under "Difficulties" and shrink the next step.
 
-1. Найди бесплатный материал в интернете: урок курса, статью, раздел учебника. При равном качестве выбирай русскоязычный.
-2. Открой страницу сам и убедись, что она существует, доступна без оплаты и соответствует уровню и словарю пользователя.
-3. Дай прямую ссылку на конкретный урок или раздел, границы чтения и пометку «проверено <дата>». Оформи той же карточкой.
+## If the base has no suitable place
 
-Официальную документацию используй для точных имён и аргументов API, с указанием конкретного подпункта. Как первое объяснение новой темы она не подходит.
+1. Find free material on the internet: a course lesson, an article, a textbook section. At equal quality prefer one in the session language.
+2. Open the page yourself and make sure it exists, is free and fits the user's level and glossary.
+3. Give a direct link to the specific lesson or section, the reading boundaries and a "checked <date>" note. Use the same card format.
 
-Собственное объяснение вместо источника допустимо, только если ни база, ни поиск не дали подходящего материала. Оно должно быть коротким, использовать только пройденные термины и сопровождаться пометкой, что источника не нашлось.
+Use official documentation for exact API names and arguments, pointing to the specific subsection. It is not suitable as the first explanation of a new topic.
 
-## Экономия контекста
+Your own explanation instead of a source is allowed only if neither the base nor the web search gave suitable material. It must be short, use only learned terms and carry a note that no source was found.
 
-- Каталог — один раз за сессию. Поиск и чтение страниц — один раз на микроцикл.
-- Оглавление через `toc` запрашивай, только когда нужно уточнить границы главы.
-- При ответах на ошибки, локальные вопросы и при проверке кода к базе не обращайся, если не вводится новая тема.
+## Saving context
+
+- The catalog once per session. Search and reading pages once per micro-cycle.
+- Request the table of contents with `toc` only when you need to refine a chapter's boundaries.
+- When answering about errors, local questions and when checking code, do not touch the base unless a new topic is introduced.

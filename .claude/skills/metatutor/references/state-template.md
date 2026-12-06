@@ -1,103 +1,105 @@
-# Шаблон learning-plan.md
+# learning-plan.md template
 
-При создании состояния используй структуру ниже.
+Use the structure below when creating the state.
 
-Заполняй только известные сведения. Неизвестное обозначай явно. Убирай пустые необязательные части, если они мешают чтению.
+Write the plan in the session language: headings, table columns and entries. The headings below show the structure; translate them. When continuing, keep the language the plan already uses unless the user has switched the session language.
 
-Храни актуальный план и компактные подтверждения. Полную стенограмму оставляй в разговоре.
+Fill in only known facts. Mark the unknown explicitly. Remove empty optional parts if they get in the way of reading.
 
-# Обучение
+Keep the current plan and compact confirmations. Leave the full transcript in the conversation.
 
-## Цель и ограничения
+# Study
 
-- Режим: собеседование или навык
-- Язык занятия: на котором пользователь начал или попросил
-- Цель: роль и вакансия либо навык, который нужно освоить
-- Дата начала и дата финала (срок назначен пользователем)
-- Доступные дни и часы
-- Выбранный проект
-- Результат финального прототипа
-- Приоритеты пользователя
-- Ограничения оборудования, данных и доступов
-- Предпочтения по формату общения (в том числе облегчённый формат из focus.md)
+## Goal and limits
 
-## Ядро
+- Mode: interview or skill
+- Session language: the one the user started in or asked for
+- Goal: role and job posting, or the skill to master
+- Start date and final date (the deadline is set by the user)
+- Available days and hours
+- Chosen project
+- Result of the final prototype
+- User's priorities
+- Limits of hardware, data and access
+- Communication preferences (including the light format from focus.md)
 
-| Технология | Критическая операция | Первое применение | Повторения | Критерий освоения |
+## Core
+
+| Technology | Critical operation | First use | Repetitions | Mastery criterion |
 |---|---|---|---|---|
 
-Зафиксируй ядро до расчёта покрытия первого дня.
+Fix the core before calculating the first day's coverage.
 
-## Дополнительные темы
+## Additional topics
 
-| Тема | Польза для цели | Стоимость по времени | Решение пользователя |
+| Topic | Benefit for the goal | Time cost | User's decision |
 |---|---|---|---|
 
-## Окружение
+## Environment
 
-- Корень проекта
-- Способ запуска
-- Интерпретатор и существенные версии
-- Расположение исходных данных
-- Что уже настроено
-- Что ещё требует настройки
+- Project root
+- How to run
+- Interpreter and significant versions
+- Location of the input data
+- What is already set up
+- What still needs setting up
 
-## План по дням
+## Plan by day
 
-| День | Дневной прототип | Повторение | Новые механизмы | Бюджет времени | Критерий завершения |
+| Day | Daily prototype | Repetition | New mechanisms | Time budget | Completion criterion |
 |---|---|---|---|---|---|
 
-## План чтения
+## Reading plan
 
-| День и микроцикл | Источник | Издание или версия | Границы | Статус проверки | Время | Практическое действие |
+| Day and micro-cycle | Source | Edition or version | Boundaries | Verification status | Time | Practical action |
 |---|---|---|---|---|---|---|
 
-При необходимости различай печатную страницу и страницу PDF.
+Distinguish the printed page and the PDF page when needed.
 
-В статусе различай: предварительно выбрано, выдано карточкой, прочитано (пользователь ответил на вопрос карточки).
+In the status distinguish: preselected, given as a card, read (the user answered the card's question).
 
-## Словарь
+## Glossary
 
-| Термин | Простыми словами | Источник | Когда пройден |
+| Term | In simple words | Source | When learned |
 |---|---|---|---|
 
-Записывай термины теории, конструкции языка и функции библиотек, которые пользователь прочитал или применил. Термин вне словаря считается новым.
+Record theory terms, language constructs and library functions that the user has read about or applied. A term outside the glossary counts as new.
 
-В начале подготовки заполни словарь по короткой диагностике и подтверждённому опыту. Не записывай термин только потому, что он встречался в твоём сообщении.
+At the start of preparation fill the glossary from the short diagnosis and confirmed experience. Do not record a term just because it appeared in your message.
 
-## Навыки
+## Skills
 
-| Навык | Уровень помощи | Последнее подтверждённое действие | Основание | Следующее повторение |
+| Skill | Support level | Last confirmed action | Basis | Next repetition |
 |---|---|---|---|---|
 
-В основании указывай, был ли результат наблюдаем инструментом, показан пользователем или сообщён текстом.
+In the basis, state whether the result was observed by a tool, shown by the user or reported in text.
 
-Отдельно отмечай исполнителя и использование готового решения.
+Note separately who performed the action and whether a ready solution was used.
 
-## Текущий шаг
+## Current step
 
-- День N из M, освоено операций ядра: X из Y
-- Микроцикл
-- Рабочая папка и файл
-- Уже подтверждено
-- Ожидается от пользователя
-- Следующее действие
-- Что пока не проверено
+- Day N of M, core operations mastered: X of Y
+- Micro-cycle
+- Working folder and file
+- Already confirmed
+- Expected from the user
+- Next action
+- Not yet verified
 
-## Затруднения
+## Difficulties
 
-| Наблюдаемый симптом | Установленная причина или гипотеза | Что помогло | Что повторить |
+| Observed symptom | Established cause or hypothesis | What helped | What to repeat |
 |---|---|---|---|
 
-## Изменения плана
+## Plan changes
 
-Кратко фиксируй существенные изменения приоритетов, объёма и сроков.
+Briefly record significant changes of priorities, scope and deadlines.
 
-Не сохраняй каждую мелкую правку как отдельную запись.
+Do not save every small edit as a separate entry.
 
-## Завершение сессии
+## Session end
 
-- Последний подтверждённый результат
-- Незавершённая операция
-- Первый шаг следующей сессии
-- Что требуется иметь доступным для продолжения
+- Last confirmed result
+- Unfinished operation
+- First step of the next session
+- What must be available to continue

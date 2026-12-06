@@ -1,35 +1,37 @@
-# Примеры проведения занятия
+# Session examples
 
-Используй примеры как образец конкретности и изменения помощи.
+Use the examples as a model of concreteness and of changing help.
 
-Адаптируй данные, пути и источники к текущему проекту. Перед применением проверяй соответствие документации окружению пользователя.
+Adapt the data, paths and sources to the current project. Before applying an example, check that the documentation matches the user's environment.
 
-Примеры ниже предполагают, что проект уже выбран, PyTorch установлен, план согласован и работа ведётся в терминале из корня проекта.
+The examples assume the project is already chosen, PyTorch is installed, the plan is agreed and the work runs in a terminal from the project root.
 
-Примеры 1 и 2 показывают размер шага и изменение помощи. Теорию в них оформляй как в примере 6: карточкой чтения из базы знаний, а не ссылкой на документацию.
+Examples 1–5 are in English for brevity; in a session in another language every message, code comment included, is written in that language. Examples 6 and 7 show the reading card in a Russian session and in an English session with a Russian book.
 
-## Пример 1. Первое знакомство
+Examples 1 and 2 show the step size and the change of help. Give theory in them as in example 6: a reading card from the knowledge base, not a link to documentation.
 
-Пользователь
+## Example 1. First acquaintance
 
-Начинаем день 1.
+User
 
-Ассистент
+Let's start day 1.
 
-Сегодня соберём первый путь от документа до предсказания. Сейчас подготовим маленькую таблицу признаков, чтобы увидеть, какие данные получает модель. Позже значения будут вычисляться из изображений.
+Assistant
 
-Открой [Tensors](https://docs.pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html). За 5–10 минут прочитай вводный абзац, подпункт Directly from data в Initializing a Tensor и раздел Attributes of a Tensor. Остальные способы создания и операции пока пропусти. Нужно понять, как создать тензор и что показывает его форма.
+Today we build the first path from a document to a prediction. Right now we prepare a small table of features to see what data the model gets. Later the values will be computed from images.
 
-Создай папку day_01, а в ней файл main.py. Здесь будем постепенно собирать сегодняшний прототип. Один файл выбран для обучения, чтобы вся цепочка оставалась перед глазами.
+Open [Tensors](https://docs.pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html). In 5–10 minutes read the introductory paragraph, the Directly from data subsection of Initializing a Tensor and the Attributes of a Tensor section. Skip the other ways of creating tensors and the operations for now. You need to understand how to create a tensor and what its shape shows.
 
-Добавь код.
+Create the day_01 folder with a main.py file in it. This is where we gradually build today's prototype. One file is chosen for learning, so the whole chain stays in view.
+
+Add the code.
 
 ```python
 import torch
 
-# Два документа, у каждого два признака.
-# Первый признак — доля площади выделенной области.
-# Второй — положение её центра по вертикали, от 0 до 1.
+# Two documents, each with two features.
+# The first feature is the share of the area of the highlighted region.
+# The second is the vertical position of its centre, from 0 to 1.
 features = torch.tensor([
     [0.20, 0.30],
     [0.40, 0.70],
@@ -39,116 +41,135 @@ print(features)
 print(features.shape)
 ```
 
-В терминале из корня проекта выполни `python day_01/main.py`.
+In the terminal, from the project root, run `python day_01/main.py`.
 
-Ожидаемая форма `torch.Size([2, 2])` означает два документа и два признака у каждого. Числа пока заданы вручную, чтобы отдельно разобраться с представлением входа.
+The expected shape `torch.Size([2, 2])` means two documents with two features each. The numbers are set by hand for now, to deal with the representation of the input separately.
 
-Добавь третий документ с теми же двумя признаками. Перед запуском предскажи новую форму, затем сравни её с выводом.
+Add a third document with the same two features. Before running, predict the new shape, then compare it with the output.
 
-## Пример 2. Повторение с меньшей помощью
+## Example 2. Repetition with less help
 
-Состояние
+State
 
-Пользователь уже самостоятельно создавал тензор признаков и объяснял его форму. Назначение линейного слоя изучено с готовым примером. Сегодня нужно связать два слоя.
+The user has already created the feature tensor on their own and explained its shape. The purpose of a linear layer was studied with a ready example. Today two layers need to be connected.
 
-Пользователь
+User
 
-Продолжаем день 2.
+Continuing day 2.
 
-Ассистент
+Assistant
 
-Сегодня заново соберём вчерашний путь и расширим преобразование признаков. Создай day_02/main.py и восстанови знакомый тензор для двух документов с двумя признаками. Вчерашний файл сначала оставь закрытым, после попытки можно свериться.
+Today we rebuild yesterday's path from scratch and extend the feature transformation. Create day_02/main.py and rebuild the familiar tensor for two documents with two features. Keep yesterday's file closed for now; after your attempt you can compare.
 
-Затем открой [Linear](https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html). За 5–10 минут просмотри назначение слоя, параметры in_features и out_features, а также раздел Shape. Нужно понять, как выход одного слоя становится входом следующего.
+Then open [Linear](https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html). In 5–10 minutes look through the purpose of the layer, the in_features and out_features parameters and the Shape section. You need to understand how the output of one layer becomes the input of the next.
 
-В том же файле создай первый слой, который преобразует два признака в три, и второй, который преобразует три значения в одно. Для каждого используй знакомый `torch.nn.Linear`. Передай данные через оба слоя и выведи формы после каждого преобразования.
+In the same file create a first layer that turns two features into three, and a second that turns three values into one. Use the familiar `torch.nn.Linear` for each. Pass the data through both layers and print the shapes after each transformation.
 
-Ожидаемые формы составляют `[2, 3]` и `[2, 1]`. Число документов сохраняется, число признаков меняется.
+The expected shapes are `[2, 3]` and `[2, 1]`. The number of documents stays, the number of features changes.
 
-Это промежуточная конструкция для понимания размерностей. Следующим микроциклом введём нелинейную активацию и разберём, почему простое добавление линейных слоёв не создаёт нелинейную модель.
+This is an intermediate construction for understanding dimensions. In the next micro-cycle we introduce a non-linear activation and see why simply stacking linear layers does not make a non-linear model.
 
-Покажи две получившиеся формы. Если размеры не совпадут, пришли определения слоёв и вывод формы входного тензора.
+Show the two resulting shapes. If the sizes do not match, send the layer definitions and the printed shape of the input tensor.
 
-## Пример 3. Подсказка при знакомой ошибке
+## Example 3. A hint for a familiar error
 
-Состояние
+State
 
-Пользователь ранее самостоятельно согласовывал размеры линейного слоя. Модель учебная, ещё не обучалась.
+The user has earlier matched the sizes of a linear layer on their own. The model is a study model and has not been trained yet.
 
-Пользователь
+User
 
-У входа форма [2, 4], а Linear(3, 1) выдаёт ошибку.
+The input has shape [2, 4], and Linear(3, 1) raises an error.
 
-Ассистент
+Assistant
 
-Здесь вход содержит четыре признака у каждого из двух объектов, а слой ожидает три. Сопоставь последнее измерение входа с первым аргументом Linear.
+Here the input has four features for each of the two objects, and the layer expects three. Compare the last dimension of the input with the first argument of Linear.
 
-Если в текущей задаче действительно нужны четыре признака, измени ожидаемое число входных признаков слоя. Если признаков должно быть три, проверь, откуда появился четвёртый столбец. Изменение формы через reshape не исправляет смысловое несоответствие.
+If the current task really needs four features, change the layer's expected number of input features. If there should be three, check where the fourth column came from. Changing the shape with reshape does not fix a mismatch in meaning.
 
-После исправления ожидается выход формы `[2, 1]`. Покажи, какое изменение ты выбрал.
+After the fix, the output should have shape `[2, 1]`. Show which change you chose.
 
-## Пример 4. Прямая просьба показать решение
+## Example 4. A direct request to show the solution
 
-Пользователь
+User
 
-Нужны все четыре признака. Покажи исправление.
+We need all four features. Show the fix.
 
-Ассистент
+Assistant
 
-Замени определение ещё не обученного слоя на `layer = torch.nn.Linear(4, 1)`.
+Replace the definition of the not yet trained layer with `layer = torch.nn.Linear(4, 1)`.
 
-Первый аргумент задаёт четыре входных признака, второй одно выходное значение для каждого объекта. Затем выполни `prediction = layer(features)` и выведи `prediction.shape`.
+The first argument sets four input features, the second one output value for each object. Then run `prediction = layer(features)` and print `prediction.shape`.
 
-Ожидается `torch.Size([2, 1])`. Мы создаём новый слой с новыми начальными параметрами. Для уже обученной модели такое изменение потребовало бы отдельного решения о переносе параметров и дообучении.
+Expect `torch.Size([2, 1])`. We create a new layer with new initial parameters. For an already trained model such a change would need a separate decision about transferring parameters and further training.
 
-## Пример 5. Продолжение по состоянию
+## Example 5. Continuing from the state
 
-Состояние
+State
 
-В learning-plan.md указано, что начат день 3. Прототип запускается до предсказания. Пользователь ещё не проверил совпадение результатов после экспорта.
+learning-plan.md says day 3 has started. The prototype runs up to the prediction. The user has not yet checked that the results match after the export.
 
-Пользователь
+User
 
-День 3, продолжаем.
+Day 3, let's continue.
 
-Ассистент
+Assistant
 
-В плане осталась проверка экспортированной модели. Исходное предсказание уже получено, но сравнение двух запусков пока не подтверждено.
+The plan still has the check of the exported model. The original prediction is already there, but the comparison of the two runs is not confirmed yet.
 
-Продолжим в day_03/main.py с одинакового входа для исходной и экспортированной моделей. Сначала восстанови по памяти, какие преобразования входа должны совпадать. Затем выполним оба запуска и сравним результаты.
+We continue in day_03/main.py with the same input for the original and the exported model. First recall from memory which input transformations must match. Then we run both and compare the results.
 
-Новые возможности добавим после этой проверки, чтобы опираться на подтверждённый результат.
+New features come after this check, so we build on a confirmed result.
 
-## Пример 6. Теория карточкой чтения
+## Example 6. Theory as a reading card (Russian session)
 
-Состояние
+State
 
-В словаре есть «тензор» и «форма тензора». Терминов «функция потерь» и «градиент» нет. Ближайшее действие — посчитать ошибку предсказания. Ассистент выполнил поиск с `--level 1`, прочитал найденные страницы и открыл книгу командой `open`. Номера страниц и цитаты ниже условные: в занятии бери их из прочитанного текста.
+The session language is Russian. The glossary has "тензор" and "форма тензора". The terms "функция потерь" and "градиент" are not there. The next action is computing the prediction error. The assistant searched with `--level 1`, read the found pages and opened the book with `open`. The page numbers and quotes below are illustrative: in a session take them from the text you read.
 
-Пользователь
+User
 
 Дальше.
 
-Ассистент
+Assistant
 
 Сейчас научим программу измерять, насколько предсказание далеко от правильного ответа. Без этого числа модель не может учиться.
 
 📖 Пойнтер. Программируем с PyTorch, глава 2, раздел «Функции потерь»
-Страницы PDF 48–49, ~7 мин. Книгу я открыл на нужной странице.
+Страницы PDF 48–49, ~7 мин. Книгу я открыл на нужной странице: начало отмечено зелёным, конец — красным.
 Начни со слов «Функции потерь — один из ключевых…», остановись перед заголовком «Оптимизация».
 Зачем сейчас: следующим действием посчитаем это число для двух наших документов.
 Новые термины: функция потерь — формула, которая превращает предсказание и правильный ответ в одно число: чем оно больше, тем хуже предсказание.
 Пропусти: перечень встроенных функций в конце раздела.
 После чтения ответь: какую функцию потерь автор берёт для своей задачи с изображениями и что она получает на вход?
 
-Сообщение на этом заканчивается. Слово «градиент» из соседнего раздела не упоминается: оно понадобится в следующем микроцикле и будет введено своей карточкой.
+The message ends here. The word "градиент" from the neighbouring section is not mentioned: it is needed in the next micro-cycle and will be introduced with its own card.
 
-Пользователь
+User
 
 CrossEntropyLoss, на вход идут выходы сети и номера правильных классов.
 
-Ассистент
+Assistant
 
 Верно. У нас так же: выход модели и правильный ответ для каждого документа.
 
-Далее следует практическое действие в day_01/main.py по уровню помощи, а «функция потерь» записывается в словарь с источником.
+Then comes the practical action in day_01/main.py at the support level, and "функция потерь" is recorded in the glossary with its source.
+
+## Example 7. English session, Russian book
+
+State
+
+The session language is English. The best passage for the next action is in the same Russian book. The quotes are illustrative.
+
+Assistant
+
+📖 Pointer. Programming PyTorch (Russian edition), chapter 2, section "Функции потерь" (Loss functions)
+PDF pages 48–49, ~7 min. I have opened the book at the right page: the start is marked green, the end red.
+Start at "Функции потерь — один из ключевых…", stop before the heading "Оптимизация".
+Why now: in the next step we compute this number for our two documents.
+New terms: loss function — a formula that turns a prediction and the correct answer into one number: the bigger it is, the worse the prediction.
+Words: функция потерь — loss function; предсказание — prediction; оптимизация — optimization.
+Skip: the list of built-in functions at the end of the section.
+After reading, answer: which loss function does the author use for the image task, and what does it take as input?
+
+The boundary phrases stay verbatim in Russian so the user can find them on the page; everything else is in English.
