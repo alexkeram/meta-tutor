@@ -80,7 +80,7 @@ Copy your PDF and EPUB files into `knowledge-base/books/`. Books are not include
 uv sync --project knowledge-base
 ```
 
-**For the next steps you can just type to the Claude Code CLI a prompt "start metatutor" in the you IDE and it will finish all needed works, or if you want set it up manually, go through the next steps:
+## For the next steps you can just type to the Claude Code CLI a prompt "start metatutor" in the you IDE and it will finish all needed works, or if you want set it up manually, go through the next steps:
 **4. Add the books to the catalog**
 
 ```bash
