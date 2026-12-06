@@ -78,7 +78,7 @@ Restart Claude Code after installing.
 
 > Set up the tutor
 
-Claude creates a `.metatutor/` folder in the project and adds it to `.gitignore`, installs the Python environment, tells you where to put your PDF and EPUB books, fills in the catalog, builds the search index and checks that search works. It explains each step and how long it takes. At one point it may ask you to reconnect the `metatutor` server: type `/mcp` and reconnect it.
+Claude creates a `.metatutor/` folder in the project and adds it to `.gitignore`, installs the Python environment, tells you where to put your PDF and EPUB books, fills in the catalog, builds the search index and checks that search works. It explains each step and how long it takes. The `metatutor` server switches from setup mode to the full tool set by itself; if Claude still asks you to reconnect it, type `/mcp` and reconnect it.
 
 **3. Start studying**, as in step 5 below. The plan `learning-plan.md` and the `day_NN/` prototypes appear in the project root; you can commit them with your code.
 

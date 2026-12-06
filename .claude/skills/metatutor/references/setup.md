@@ -29,7 +29,7 @@ If `uv` is not installed, the MCP server cannot start at all. Give the user the 
 4. When the books are there and setup has finished, run `<LAUNCH> kb scan --add`. It adds a draft catalog entry for each new book.
 5. Fill in the catalog (next section). Show the user the list with levels and topics and ask which books to keep for now; remove the other entries.
 6. Run `<LAUNCH> index` in the background.
-7. If the session started before the environment existed, the server is still the setup stub: ask the user to reconnect it (`/mcp`, then `metatutor`, then reconnect).
+7. If the session started before the environment existed, the server began as the setup stub. A few seconds after `setup` finishes it switches to the full server by itself and the `metatutor` tools appear (`search`, `pages`, `get_plan` and others); do not ask the user to reconnect. Only if they are still missing when the index is built, ask the user to reconnect it (`/mcp`, then `metatutor`, then reconnect).
 8. Check one search on a topic from the catalog. Then say setup is done and how to start: name what they want to learn and by when.
 
 ## Filling the catalog
