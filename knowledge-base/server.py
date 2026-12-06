@@ -28,7 +28,9 @@ server = MCPServer(
         "Search the user's books and read exact pages for reading cards. "
         "Assign pages only after reading them with `pages` in this session. "
         "The learning plan is shared between the IDE and the chat: read and change it "
-        "only with get_plan, update_plan and write_plan."
+        "only with get_plan, update_plan and write_plan. When the user starts or continues "
+        "a study session, even with one word like 'продолжаем', call get_plan first. "
+        "Before giving code for a file in day_NN/, read the user's version with read_code."
     ),
 )
 model_lock = threading.Lock()  # tools run in worker threads; load the model only once
@@ -98,6 +100,17 @@ def open_page(book: str, page: int, start: str | None = None, stop: str | None =
     with kb_errors():
         title, url, notes = kb.open_page(book, page, start, stop)
     return "\n".join([f"открыто: {title}, PDF с. {page}", url, *notes])
+
+
+@server.tool()
+def read_code(path: str | None = None) -> list[dict] | str:
+    """The user's daily prototypes in the day_NN/ folders, read only.
+
+    Without path: the list of files with sizes. With path (as listed, e.g. "day_01/main.py"):
+    the file's text. Read the user's current code before giving code for an existing file.
+    """
+    with kb_errors():
+        return kb.list_code() if path is None else kb.read_code(path)
 
 
 class PlanEdit(TypedDict):

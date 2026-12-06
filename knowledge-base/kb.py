@@ -52,6 +52,9 @@ CATALOG = DATA / "catalog.json"
 # The learning plan: at the repo root, where the skill keeps it, or next to the data if
 # METATUTOR_DATA is set. Resolved from this file, so Claude Desktop finds it from any working dir.
 PLAN = DATA / "learning-plan.md" if os.environ.get("METATUTOR_DATA") else KB.parent / "learning-plan.md"
+STUDY = PLAN.parent          # the day_NN/ prototype folders sit next to the plan
+CODE_SKIP = {"__pycache__", ".ipynb_checkpoints", ".venv"}
+MAX_CODE_BYTES = 200_000     # one read must not flood the context
 MODEL_NAME = "BAAI/bge-m3"  # multilingual: a Russian query finds English text
 
 BOOK_SUFFIXES = {".pdf", ".epub"}
@@ -295,6 +298,32 @@ def mark_bounds(entry, page, start, stop):
         if not target.exists():
             raise
     return target, notes
+
+
+def list_code():
+    """Files in the day_NN/ folders: relative path and size in bytes."""
+    files = []
+    for folder in sorted(STUDY.glob("day_*")):
+        for path in sorted(folder.rglob("*")):
+            if path.is_file() and not CODE_SKIP & set(path.relative_to(STUDY).parts):
+                files.append({"path": path.relative_to(STUDY).as_posix(), "bytes": path.stat().st_size})
+    return files
+
+
+def read_code(relative):
+    """Text of one file inside a day_NN/ folder. Read only: nothing outside day_* is reachable."""
+    path = (STUDY / relative).resolve()
+    inside = path.relative_to(STUDY.resolve()).parts if path.is_relative_to(STUDY.resolve()) else ()
+    if len(inside) < 2 or not inside[0].startswith("day_"):
+        raise KBError(f"читать можно только файлы в папках day_*, получено '{relative}'")
+    if not path.is_file():
+        raise KBError(f"файла '{relative}' нет. Список файлов даёт read_code без пути")
+    if path.stat().st_size > MAX_CODE_BYTES:
+        raise KBError(f"файл '{relative}' больше {MAX_CODE_BYTES // 1000} КБ: это не код, а данные")
+    try:
+        return path.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise KBError(f"файл '{relative}' не текстовый") from None
 
 
 def read_plan():
